@@ -44,11 +44,14 @@ ol.steps{padding-left:28px}ol.steps li{padding:10px 0 10px 6px;border-bottom:1px
 .plain{font-size:1.1rem}
 .f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}.f>span:first-child{border-bottom:1.5px solid;padding:0 4px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.tile .pill{margin:0}
-.ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 58%,#0000 60%),conic-gradient(var(--line) calc(var(--p)*1%),#8890b055 0);font-weight:700}summary{cursor:pointer;margin:12px 0}
+.ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 58%,#0000 60%),conic-gradient(var(--rc,var(--line)) calc(var(--p)*1%),#8890b055 0);font-weight:700}summary{cursor:pointer;margin:12px 0}
 svg{display:block;width:100%;max-width:480px;margin:10px auto;fill:currentColor;font-size:12px}svg path{fill:none;stroke-width:2.5}svg .g{stroke:var(--grid);stroke-width:1}svg .ax{stroke:currentColor;stroke-width:1}svg .main{stroke:var(--line)}svg .ghost,svg .t{stroke:currentColor;stroke-width:1.2;stroke-dasharray:6 4;opacity:.6}svg .goal{stroke:#e5606a;stroke-dasharray:2 4}
 .sl{display:grid;grid-template-columns:8.5em 1fr;align-items:center;gap:8px}button:disabled:not(.opt){opacity:.45}
 textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:8px}svg path{stroke-linejoin:round;stroke-linecap:round}svg text{paint-order:stroke;stroke:var(--card);stroke-width:3px}
 input:not([type]){width:9em;max-width:100%}
+.nums{display:flex;gap:28px;flex-wrap:wrap}.nums b{display:block;font-size:1.8rem;line-height:1.1}.home{padding:16px 18px;margin-bottom:4px}.home .row{margin:12px 0 0}
+.chip{border-radius:99px;padding:5px 18px}.tile{position:relative;padding-top:24px}.miss{position:absolute;top:4px;right:6px;font-size:.72rem;background:var(--no);border-radius:99px;padding:0 7px}
+.ring.few{background:none;border:3px dashed #8890b0}.ring.done{--rc:#2e9e5b;box-shadow:0 0 0 2px #2e9e5b}
 </style></head><body><main>
 <header class="bar"><h1>Maths Study Lab</h1><span id="stats"></span><button id="theme">Light / dark</button></header>
 
@@ -206,7 +209,22 @@ let topic=-1,level=0,last='';
 function el(tag,text,cls,parent){const e=document.createElement(tag);if(text!==undefined)e.innerHTML=fmt(String(text));if(cls)e.className=cls;(parent||$('view')).append(e);return e}
 const btn=(t,f,p,c)=>{const b=el('button',t,c,p);b.onclick=f;return b};
 function head(t){clearInterval(timer);['tL','tP','tS','tF'].forEach(i=>$(i).classList.toggle('on',i==t));$('view').textContent='';stats()}
-function learn(){head('tL');const c=el('div',undefined,'tiles');M.forEach((t,i)=>{const d=S.d[i],pc=d?Math.round(100*d[0]/Math.max(d[1],5)):0,b=btn('',()=>lesson(i),c,'tile');const ring=el('span',ICON[i],'ring',b);ring.style.setProperty('--p',pc);el('span',t[0],0,b);el('span',t[1],'pill p'+t[1][0]+(t[1].length>1?'2':''),b);el('small',d?`${Math.round(100*d[0]/d[1])}% of ${d[1]} tried`:'Not started',0,b)})}
+let course='All',fromHome=false;
+function learn(){head('tL');if(fromHome){sprint=false;fromHome=false}
+const all=Object.values(S.d),tried=all.reduce((n,d)=>n+d[1],0),right=all.reduce((n,d)=>n+d[0],0);
+const card=el('div',undefined,'sheet home'),nums=el('div',undefined,'nums',card);
+[[tried?Math.round(100*right/tried)+'%':'–','overall accuracy'],[tried,'questions tried']].forEach(x=>{const d=el('div',undefined,0,nums);el('b',x[0],0,d);el('small',x[1],0,d)});
+const acts=el('div',undefined,'row',card),acc=k=>S.d[k][0]/S.d[k][1],weak=[...M.keys()].filter(k=>S.d[k]&&acc(k)<1).sort((a,b)=>acc(a)-acc(b))[0];
+btn('Fix my weakest',()=>{topic=weak;pool=null;sprint=false;practise()},acts).disabled=weak===undefined;
+btn('5-min sprint',()=>{topic=-1;pool=null;sprint=fromHome=true;practise()},acts);
+const pills=el('div',undefined,'row');pills.setAttribute('aria-label','Filter topics by course');
+['All','A','X'].forEach(n=>{const b=btn(n,()=>{course=n;learn()},pills,'chip'+(course==n?' on':''));b.setAttribute('aria-pressed',course==n)});
+const grid=el('div',undefined,'tiles');M.forEach((t,i)=>{if(course!='All'&&!t[1].includes(course))return;
+const d=S.d[i]||[0,0],few=d[1]<5,pc=few?0:Math.round(100*d[0]/d[1]),done=!few&&pc>=80,wrong=d[1]-d[0],b=btn('',()=>lesson(i),grid,'tile');
+if(wrong)el('span',wrong+(wrong==1?' mistake':' mistakes'),'miss',b);
+const ring=el('span',done?'✓':ICON[i],'ring'+(few?' few':done?' done':''),b);ring.style.setProperty('--p',pc);
+el('span',t[0],0,b);el('span',t[1],'pill p'+t[1][0]+(t[1].length>1?'2':''),b);
+el('small',!d[1]?'Not started':few?`${d[1]} of 5 tries to rate`:`${done?'Mastered, ':''}${pc}% of ${d[1]}`,0,b)})}
 function lesson(i){head('tL');const t=M[i],c=el('div',undefined,'sheet');el('h2',t[0],0,c);el('p',PLAIN[i],'plain',c);if(KEY[i])el('p','Notation: '+KEY[i],0,c);const u=el('ul',undefined,0,c);t[2].forEach(x=>el('li',x,0,u));
 el('p','Worked example: '+t[3],'q',c);const steps=el('ol',undefined,'steps',c);let n=0;const b=btn('Show first step',()=>{const li=el('li',undefined,0,steps),st=STEPS[i][n++];el('b',st[0],0,li);el('span','Why: '+st[1],0,li);b.textContent='Show next step';if(n==STEPS[i].length){b.remove();quick.disabled=false;quick.textContent='Quick check'}},c);
 el('p','Why this works: '+LAW[i],0,c);if(VIZ[i]){el('h2','Explore it',0,c);VIZ[i](c)}const more=el('details',undefined,0,c);el('summary','Why it matters, common trap and checking tip',0,more);el('p','Why it matters: '+WHY[i],0,more);el('p','Common trap: '+TRAP[i],0,more);el('p','Check your answer: '+CHECK[i],0,more);
