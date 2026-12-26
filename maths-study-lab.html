@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Maths Study Lab: Year 11 Advanced + Ext 1</title>
+<meta name="claude:search" content="A study app for NSW Year 11 Maths Advanced and Extension 1. Read short lessons, then answer endlessly generated multiple-choice questions at easy, medium or hard. Styled like a graph-paper exercise book.">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light;--bg:#f4f8ff;--grid:#d5e2f7;--card:#fff;--ink:#17254d;--line:#2f55d4;--hi:#ffe45c;--ok:#c8f2d3;--no:#ffd3d3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101a33;--grid:#1e2c50;--card:#18254a;--ink:#e8eeff;--line:#8ea8ff;--hi:#6e5b00;--ok:#175232;--no:#6b2633}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101a33;--grid:#1e2c50;--card:#18254a;--ink:#e8eeff;--line:#8ea8ff;--hi:#6e5b00;--ok:#175232;--no:#6b2633}
+*{box-sizing:border-box}
+body{margin:0;font:17px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;color:var(--ink);background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);min-height:100vh}
+main{max-width:720px;margin:auto;padding:20px 16px 60px}
+h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;margin:0 0 12px}
+h1{font-size:2.3rem}
+nav,.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+button,select{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer;transition:transform .15s}
+button:hover:not(:disabled){transform:translateY(-2px)}
+button:focus-visible,select:focus-visible{outline:3px solid var(--ink)}
+button.on{background:var(--line);color:var(--bg)}
+.sheet{background:var(--card);padding:22px;border-left:4px solid #e5606a;border-radius:4px 12px 12px 4px;animation:turn .35s ease}
+.list button{display:block;width:100%;text-align:left;margin:8px 0}
+.opt{display:block;width:100%;text-align:left;margin:10px 0}
+.opt:disabled{cursor:default}
+.ok{background:var(--ok)!important;animation:pop .4s}
+.no{background:var(--no)!important;animation:shake .4s}
+mark{background:linear-gradient(var(--hi),var(--hi)) no-repeat 0/100% 100%;color:inherit;animation:swipe .6s ease;padding:0 4px}
+.q{font-size:1.25rem;font-weight:700}
+i.bit{position:fixed;width:9px;height:9px;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes turn{from{opacity:0;transform:translateX(24px)}}
+@keyframes pop{50%{transform:scale(1.04)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes swipe{from{background-size:0 100%}}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(300deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}i.bit{display:none}}
+.sheet{border-top:4px solid var(--line);box-shadow:0 8px 20px #17254d26,6px 6px 0 -1px var(--grid)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}.opts .opt{margin:0}
+.pill{font-size:.75rem;border-radius:99px;padding:2px 9px;margin-left:8px;color:#fff;background:#2f55d4}.pX{background:#8a3fb5}.pA2{background:linear-gradient(90deg,#2f55d4,#8a3fb5)}
+input,progress{font:inherit;color:inherit;accent-color:var(--line)}input{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:9px;margin-right:8px}progress{width:100%}
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px}.bar h1{font-size:1.5rem;margin:0 auto 0 0}.small{font-size:.85rem;opacity:.8;margin-top:0}
+:root{--grid:#e3ecfb}:root[data-theme=dark]{--grid:#17233f}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--grid:#17233f}}
+.bar{border-width:1px;border-color:var(--grid)}.sheet{box-shadow:0 12px 30px #0000001a}
+ol.steps{padding-left:28px}ol.steps li{padding:10px 0 10px 6px;border-bottom:1px solid var(--grid);animation:turn .35s}ol.steps b{display:block}
+.plain{font-size:1.1rem}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}.f>span:first-child{border-bottom:1.5px solid;padding:0 4px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.tile .pill{margin:0}
+.ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 58%,#0000 60%),conic-gradient(var(--line) calc(var(--p)*1%),#8890b055 0);font-weight:700}summary{cursor:pointer;margin:12px 0}
+svg{display:block;width:100%;max-width:480px;margin:10px auto;fill:currentColor;font-size:12px}svg path{fill:none;stroke-width:2.5}svg .g{stroke:var(--grid);stroke-width:1}svg .ax{stroke:currentColor;stroke-width:1}svg .main{stroke:var(--line)}svg .ghost,svg .t{stroke:currentColor;stroke-width:1.2;stroke-dasharray:6 4;opacity:.6}svg .goal{stroke:#e5606a;stroke-dasharray:2 4}
+.sl{display:grid;grid-template-columns:8.5em 1fr;align-items:center;gap:8px}button:disabled:not(.opt){opacity:.45}
+textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:8px}svg path{stroke-linejoin:round;stroke-linecap:round}svg text{paint-order:stroke;stroke:var(--card);stroke-width:3px}
+</style></head><body><main>
+<header class="bar"><h1>Maths Study Lab</h1><span id="stats"></span><button id="theme">Light / dark</button></header>
+
+<nav><button id="tL">Learn</button><button id="tP">Practise</button><button id="tS">Progress</button><button id="tF">Formulas &amp; traps</button></nav>
+<div id="view"></div>
+</main>
+<script>
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),pick=a=>a[R(0,a.length-1)];
+const s=n=>n<0?'− '+-n:'+ '+n,m=n=>String(n).replace('-','−');
+const g=(a,b)=>b?g(b,a%b):Math.abs(a);
+const fr=(n,d)=>{const k=g(n,d);n/=k;d/=k;return d==1?''+n:n+'/'+d};
+const pf=(n,d)=>{const k=g(n,d);n/=k;d/=k;return (n==1?'':n)+'π'+(d==1?'':'/'+d)};
+const C=(n,r)=>r?C(n-1,r-1)*n/r:1;
+const T=[[3,4,5],[5,12,13],[8,15,17],[7,24,25]];
+// [name, course, ideas, worked question, worked steps, [easy, medium, hard]]
+// each generator returns [question, answer, [wrong answers], working]
+const M=[
+['Algebra and inequalities','A + X',['|x| < k means −k < x < k.','|x| > k means x < −k or x > k.','x in a denominator: multiply both sides by the denominator squared, so the sign can’t flip.'],'Solve 3/(x − 2) ≥ 1',['x ≠ 2. Multiply by (x − 2)².','(x − 2)(x − 5) ≤ 0','So 2 < x ≤ 5'],[
+()=>{const a=R(2,7),x=R(-9,9),b=R(1,9);return[`Solve ${a}x + ${b} = ${m(a*x+b)}`,'x = '+m(x),['x = '+m(x+1),'x = '+m(-x),'x = '+m(x-2)],`Subtract ${b}, then divide by ${a}.`]},
+()=>{const h=R(1,8),k=R(1,8),a=m(h-k),b=h+k;return[`Solve |x − ${h}| < ${k}`,`${a} < x < ${b}`,[`x < ${a} or x > ${b}`,`${m(-h-k)} < x < ${m(k-h)}`,`${a} ≤ x ≤ ${b}`],`−${k} < x − ${h} < ${k}, then add ${h}.`]},
+()=>{const a=R(1,7),k=R(2,8),b=a+k;return[`Solve ${k}/(x − ${a}) ≥ 1`,`${a} < x ≤ ${b}`,[`x ≤ ${b}`,`${a} ≤ x ≤ ${b}`,`x < ${a} or x ≥ ${b}`],`Multiply by (x − ${a})²: (x − ${a})(x − ${b}) ≤ 0, x ≠ ${a}.`]}]],
+['Functions and inverses','A + X',['A function gives one y for each x.','f(g(x)) means do g first.','Inverse: swap x and y, then solve for y. It exists only if f is one-to-one.'],'Inverse of x² − 4x, x ≥ 2',['y = (x − 2)² − 4','x = 2 + √(y + 4)','f⁻¹(x) = 2 + √(x + 4), x ≥ −4'],[
+()=>{const a=R(2,6),b=R(1,9),n=R(2,7);return[`f(x) = ${a}x + ${b}. Find f(${n}).`,a*n+b,[a+n+b,a*(n+b),a*n-b],`Replace x with ${n}.`]},
+()=>{const n=R(2,6),c=R(2,6);return[`f(x) = x², g(x) = x + ${c}. Find f(g(${n})).`,(n+c)**2,[n*n+c,n*n+c*c,2*(n+c)],`g(${n}) = ${n+c}, then square it.`]},
+()=>{const a=R(1,5),b=a+R(1,4);return[`Find the inverse of f(x) = (x + ${a})/(x − ${b})`,`(${b}x + ${a})/(x − 1)`,[`(x − ${b})/(x + ${a})`,`(${b}x − ${a})/(x − 1)`,`(${a}x + ${b})/(x − 1)`],`Swap: x(y − ${b}) = y + ${a}, so y(x − 1) = ${b}x + ${a}.`]}]],
+['Graphs and parametrics','A + X',['y = k·f(a(x − b)) + c: horizontal factor 1/a, vertical factor k, shift right b, up c.','Changes inside the brackets work backwards.','Parametric: eliminate t to get the Cartesian equation.'],'How does √x become 2√(3 − x) + 1?',['Write as 2√(−(x − 3)) + 1','Reflect in the y-axis, shift right 3','Stretch vertically by 2, shift up 1'],[
+()=>{const h=R(1,9),k=R(1,9);return[`Move y = x² right ${h} and up ${k}.`,`y = (x − ${h})² + ${k}`,[`y = (x + ${h})² + ${k}`,`y = (x − ${h})² − ${k}`,`y = (x + ${k})² + ${h}`],'Right means subtract inside. Up means add outside.']},
+()=>{const p=2*R(1,5),q=R(1,6),k=R(2,4),c=R(1,5);return[`(${p}, ${q}) is on y = f(x). Which point is on y = ${k}f(2x) + ${c}?`,`(${p/2}, ${k*q+c})`,[`(${2*p}, ${k*q+c})`,`(${p/2}, ${q+c})`,`(${p/2}, ${k*(q+c)})`],`Halve x. Multiply y by ${k}, then add ${c}.`]},
+()=>{const a=R(1,7),b=R(1,9);return[`x = t + ${a}, y = t² + ${b}. Find the Cartesian equation.`,`y = (x − ${a})² + ${b}`,[`y = (x + ${a})² + ${b}`,`y = (x − ${a})² − ${b}`,`y = x² − ${a} + ${b}`],`t = x − ${a}, then substitute.`]}]],
+['Polynomials','X',['Remainder on dividing by (x − a) is P(a).','(x − a) is a factor exactly when P(a) = 0.','Cubic roots: sum −b/a, pairs c/a, product −d/a.'],'Factorise x³ − 4x² + x + 6',['P(−1) = 0, so (x + 1) is a factor','Divide: x² − 5x + 6','(x + 1)(x − 2)(x − 3)'],[
+()=>{const a=R(1,6),b=R(1,9),c=R(2,4),v=c**3+a*c+b;return[`Remainder when x³ + ${a}x + ${b} is divided by x − ${c}?`,v,[b-c**3-a*c,c*c+a*c+b,v+c],`Work out P(${c}).`]},
+()=>{const k=R(1,7),c=R(2,4),n=c**3+k*c;return[`x − ${c} is a factor of x³ + kx − ${n}. Find k.`,k,[-k,k+c,k-1],`P(${c}) = 0, so ${c**3} + ${c}k − ${n} = 0.`]},
+()=>{const p=R(2,8),q=R(2,7),r=R(1,9);return[`Roots of x³ + ${p}x² + ${q}x + ${r} = 0 are α, β, γ. Find α² + β² + γ².`,p*p-2*q,[p*p+2*q,p*p-q,q*q-2*p],`(Σα)² − 2Σαβ = (−${p})² − 2(${q}).`]}]],
+['Exponentials and logs','A',['logₐx = y means aʸ = x.','log(mn) = log m + log n, and log(mᵖ) = p log m.','Always reject answers that put a negative number inside a log.'],'Solve 4ˣ − 5(2ˣ) + 4 = 0',['Let u = 2ˣ','u = 1 or 4','x = 0 or 2'],[
+()=>{const b=pick([2,3,5]),n=R(2,5);return[`Evaluate log base ${b} of ${b**n}`,n,[b**n/b,n+1,n-1],`${b} to the power ${n} is ${b**n}.`]},
+()=>{const a=R(0,2),b=a+R(1,2),p=2**a,q=2**b;return[`Solve 4ˣ − ${p+q}(2ˣ) + ${p*q} = 0`,`x = ${a} or ${b}`,[`x = ${p} or ${q}`,`x = ${m(-a)} or −${b}`,`x = ${a+b} only`],`Let u = 2ˣ, so u = ${p} or ${q}.`]},
+()=>{const a=R(1,3),b=R(0,a-1),x=3**a,d=x-3**b,k=a+b;return[`Solve log₃x + log₃(x − ${d}) = ${k}`,`x = ${x}`,[`x = ${x} or −${3**b}`,`x = ${3**b}`,`x = ${3**k}`],`x(x − ${d}) = ${3**k}. Reject x = −${3**b}.`]}]],
+['Trigonometry and radians','A + X',['180° = π radians.','Arc = rθ, sector area = ½r²θ.','c² = a² + b² − 2ab cos C.','3D: draw each triangle flat and link them by a shared side.'],'30° elevation due south of a tower, 45° due east, 100 m apart. Height?',['Distances to the base: h√3 and h','3h² + h² = 100²','h = 50 m'],[
+()=>{const d=pick([30,45,60,120,135,150,210,270,300]);return[`Convert ${d}° to radians.`,pf(d,180),[pf(d,90),pf(d,360),pf(180,d)],'Multiply by π/180.']},
+()=>{const r=R(3,12),n=pick([3,4,5,6]);return[`Sector area with r = ${r}, θ = π/${n}?`,pf(r*r,2*n),[pf(r,n),pf(r*r,n),pf(r,2*n)],'Use ½r²θ.']},
+()=>{const a=R(3,9),b=a+R(1,6),v=a*a+b*b;return[`Sides ${a} and ${b}, included angle 60°. Third side?`,`√${v-a*b}`,[`√${v+a*b}`,`√${v}`,`${b-a}`],'Cosine rule with cos 60° = ½.']}]],
+['Trig identities and equations','A + X',['sin²θ + cos²θ = 1.','sin 2A = 2 sin A cos A.','a sin x + b cos x = R sin(x + α), R = √(a² + b²).'],'Solve √3 sin x + cos x = 1, 0 to 2π',['2 sin(x + π/6) = 1','x + π/6 = π/6, 5π/6, 13π/6','x = 0, 2π/3, 2π'],[
+()=>{const[o,a,h]=pick(T);return[`θ is obtuse and sin θ = ${o}/${h}. Find cos θ.`,`−${a}/${h}`,[`${a}/${h}`,`−${o}/${a}`,`−${a}/${o}`],'Cosine is negative in quadrant 2.']},
+()=>{const L=[['cos x = ½','π/3, 5π/3'],['sin x = ½','π/6, 5π/6'],['cos x = −½','2π/3, 4π/3'],['tan x = 1','π/4, 5π/4'],['sin x = −½','7π/6, 11π/6'],['tan x = √3','π/3, 4π/3']],p=pick(L);return[`Solve ${p[0]} for 0 ≤ x ≤ 2π.`,p[1],L.map(l=>l[1]).filter(v=>v!=p[1]).filter((v,i,x)=>x.indexOf(v)==i).slice(0,3),'Find the related angle, then use ASTC.']},
+()=>{const[a,b,c]=pick(T);return[`Maximum value of ${a} sin x + ${b} cos x?`,c,[a+b,b,c*c],`R = √(${a}² + ${b}²).`]}]],
+['Differentiation','A',['d(xⁿ) = nxⁿ⁻¹.','Product: u′v + uv′. Quotient: (u′v − uv′)/v².','Chain: multiply the outer and inner derivatives.','The normal’s gradient is −1/m.'],'Differentiate x²√(2x + 1)',['u′v = 2x√(2x + 1)','uv′ = x²/√(2x + 1)','(5x² + 2x)/√(2x + 1)'],[
+()=>{const a=R(2,7),n=R(3,7);return[`Differentiate ${a}x^${n}`,`${a*n}x^${n-1}`,[`${a}x^${n-1}`,`${a*n}x^${n}`,`${n}x^${n-1}`],'Multiply by the power, then lower it by one.']},
+()=>{const a=R(2,6),b=R(1,7),n=R(3,6),u=`(${a}x + ${b})`;return[`Differentiate ${u}^${n}`,`${a*n}${u}^${n-1}`,[`${n}${u}^${n-1}`,`${a}${u}^${n-1}`,`${a*n}${u}^${n}`],`Chain rule: the inside has derivative ${a}.`]},
+()=>{const b=R(1,6),p=R(1,5),k=2*p+b;return[`Tangent to y = x² + ${b}x at x = ${p}?`,`y = ${k}x − ${p*p}`,[`y = ${k}x + ${p*p}`,`y = ${k}x`,`y = ${k}x − ${p*p+b*p}`],`Gradient 2(${p}) + ${b} = ${k}, through (${p}, ${p*p+b*p}).`]}]],
+['Counting and binomial','X',['Order matters: nPr. Order doesn’t: nCr.','“At least one” = total − none.','General term of (a + b)ⁿ: nCr aⁿ⁻ʳbʳ.'],'Constant term of (x² + 2/x)⁶',['Term: 6Cr 2ʳ x^(12 − 3r)','r = 4','15 × 16 = 240'],[
+()=>{const n=R(6,15);return[`Ways to choose 2 people from ${n}?`,C(n,2),[n*(n-1),n*n,2*n],'Order doesn’t matter: nC2.']},
+()=>{const a=R(4,7),b=R(3,6),t=C(a+b,3);return[`Choose 3 from ${a} girls and ${b} boys with at least one boy. How many ways?`,t-C(a,3),[t,C(a,3),C(b,3)],`All groups (${t}) minus all-girl groups (${C(a,3)}).`]},
+()=>{const n=R(5,8),r=R(2,3),a=R(2,3),v=C(n,r)*a**(n-r)*(-1)**r;return[`Coefficient of x^${r} in (${a} − x)^${n}?`,m(v),[m(-v),m(C(n,r)*(-1)**r),m(C(n,r)*a**r*(-1)**r)],`${n}C${r} × ${a}^${n-r} × (−1)^${r}.`]}]],
+['Probability and data','A',['P(A or B) = P(A) + P(B) − P(both).','P(A given B) = P(both) / P(B).','Independent: P(both) = P(A)P(B).'],'1% have a disease, test catches 90%, 5% false positives. P(disease if positive)?',['True positives 0.009','False positives 0.0495','0.009 / 0.0585 ≈ 15.4%'],[
+()=>{const r=R(2,8),b=R(2,8),t=r+b;return[`${r} red and ${b} blue balls. P(red)?`,fr(r,t),[fr(r,b),fr(b,t),fr(1,t)],'Red balls over all balls.']},
+()=>{const r=R(3,7),b=R(2,7),t=r+b;return[`${r} red, ${b} blue. Two drawn without replacement. P(both red)?`,fr(r*(r-1),t*(t-1)),[fr(r*r,t*t),fr(r*(r-1),t*t),fr(2*r-1,2*t-1)],'The second draw has one fewer red and one fewer ball.']},
+()=>{const p=pick([1,2,5,10]),q=pick([80,90,95]),f=pick([4,5,10]),v=(100*p*q/(p*q+(100-p)*f)).toFixed(1)+'%';return[`${p}% have a disease. The test detects ${q}%, with ${f}% false positives. P(disease if positive)?`,v,[q+'%',p+'%',(100-f)+'%'],'True positives over all positives.']}]]];
+
+M.forEach(t=>t[5]=t[5].map(f=>[f]));
+const add=(i,l,f)=>M[i][5][l].push(f);
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+add(7,1,()=>{const a=R(1,5),b=R(1,5),p=R(1,5);return[`y = (x + ${a})(x² + ${b}). Find the gradient at x = ${p}.`,p*p+b+2*p*(p+a),[2*p,p*p+b,2*p*(p+a)],'Product rule: u′v + uv′.']});
+add(7,2,()=>{const a=R(1,5),b=a+R(1,4),p=R(1,4),d=(p+b)**2;return[`y = (x + ${a})/(x + ${b}). Find the gradient at x = ${p}.`,fr(b-a,d),[fr(a-b,d),'1',fr(b-a,p+b)],'Quotient rule: (u′v − uv′)/v².']});
+add(7,2,()=>{const b=R(1,6),p=R(1,5),k=2*p+b;return[`Gradient of the normal to y = x² + ${b}x at x = ${p}?`,fr(-1,k),[k,-k,fr(1,k)],`Tangent gradient is ${k}. The normal is the negative reciprocal.`]});
+add(6,1,()=>{const L=[['sin 75°','(√6 + √2)/4'],['sin 15°','(√6 − √2)/4'],['tan 75°','2 + √3'],['tan 15°','2 − √3']],p=pick(L);return[`Exact value of ${p[0]}?`,p[1],L.map(l=>l[1]).filter(v=>v!=p[1]),'Write the angle as 45° ± 30° and expand.']});
+add(6,2,()=>{const[o,a,h]=pick(T),[x,y,z]=pick(T),d=h*z;return[`A and B are acute, sin A = ${o}/${h}, sin B = ${x}/${z}. Find sin(A + B).`,fr(o*y+a*x,d),[fr(o*z+x*h,d),fr(o*y-a*x,d),fr(a*y-o*x,d)],'sin A cos B + cos A sin B.']});
+add(9,0,()=>{const k=R(6,15),v=mix([-4,-2,1,2,3].map(x=>x+k));return[`Find the mean of ${v.join(', ')}.`,k,[k+1,k-1,7],`The total is ${5*k}. Divide by 5.`]});
+add(9,1,()=>{const d=[R(1,5)];while(d.length<7)d.push(d[d.length-1]+R(1,4));return[`Find the IQR of ${d.join(', ')}.`,d[5]-d[1],[d[6]-d[0],d[3],d[5]],`Q3 = ${d[5]} and Q1 = ${d[1]}.`]});
+add(9,2,()=>{const a=R(5,20),b=R(5,20),c=R(5,20),d=R(5,20);return[`Sport: ${a} boys play and ${b} don’t. ${c} girls play and ${d} don’t. P(girl, given they play)?`,fr(c,a+c),[fr(c,c+d),fr(c,a+b+c+d),fr(a,a+c)],`Only look at the ${a+c} who play.`]});
+const TRAP=['Multiplying an inequality by something that could be negative.','Treating f⁻¹(x) as 1/f(x).','Shifting the wrong way for changes inside the brackets.','Sign errors in the sum of roots.','Splitting log(m + n). There is no rule for that.','Calculator in degrees when the angle is in radians.','Dividing by sin x or cos x and losing solutions.','Forgetting the inside derivative in the chain rule.','Using nCr when order matters.','Confusing independent with mutually exclusive.'];
+const sup=x=>String(x).replace(/\^(\d+)/g,(_,d)=>[...d].map(c=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[c]).join(''));
+const val=x=>{x=String(x).replace(/^\s*[xy]\s*=/,'');const mx=String(x).replace(/−/g,'-').trim().match(/^(-?)(\d+)\s+(\d+)\/(\d+)$/);if(mx)return(mx[1]?-1:1)*(+mx[2]+mx[3]/mx[4]);const[a,b]=String(x).replace(/−/g,'-').replace(/[%\s]/g,'').split('/');return a===''?NaN:b===undefined?+a:a/b};
+add(1,1,()=>{const a=R(2,5),b=R(1,9),x=R(2,8);return[`f(x) = ${a}x + ${b} and f(k) = ${a*x+b}. Find k.`,x,[x+1,a*x+b,x-1],`Solve ${a}k + ${b} = ${a*x+b}.`]});
+add(3,0,()=>{const r=R(1,9),q=R(2,9);return[`Find the product of the roots of x³ + 2x² + ${q}x − ${r} = 0.`,r,[-r,q,-2],'For a cubic, αβγ = −d/a.']});
+const WHY=['Algebra is inside almost every other topic.','Leads to inverse trig functions in Year 12.','Year 12 applies these transformations to trig graphs.','Root multiplicity returns in calculus curve sketching.','Year 12 differentiates and integrates these.','The base for Year 12 trig graphs and calculus.','Needed later to integrate sin²x and cos²x.','The foundation for Year 12 integration.','Feeds into the binomial distribution.','Leads to random variables in Year 12.'];
+const CHECK=['Substitute a value from your solution set back in.','Test that f(f⁻¹(x)) gives x.','Test one point on the new graph.','Substitute your root into P(x).','Put your x back in: every log input must be positive.','Is the size sensible? The longest side faces the largest angle.','Try one angle in both sides.','Compare with the gradient between two very close points.','Try a tiny case and list the outcomes.','A probability must be between 0 and 1.'];
+const recent=[];
+const stats=()=>{$('stats').textContent=`Streak ${S.streak}, best ${S.best}`+(recent.length?`, last ${recent.length}: ${recent.filter(Boolean).length} right`:'')};
+const PLAIN=['Find every number that makes a statement true.','A function is a machine: one input gives exactly one output.','Changing a formula moves or stretches its picture.','A polynomial’s factors tell you where its graph meets the x-axis.','A logarithm asks: what power gives this number?','Trig links angles to side lengths.','Identities are different ways of writing the same thing.','A derivative is the gradient of a curve at one point.','Counting without listing every possibility.','Probability measures how likely something is.'];
+const KEY={0:'|x| means the distance of x from 0.',1:'f⁻¹(x) is the inverse function, not 1/f(x).',3:'α, β, γ are the roots. Σα means add them all.',5:'π radians = 180°. θ is an angle.',8:'nCr counts ways to choose r from n when order doesn’t matter.'};
+const STEPS=[
+[['x ≠ 2','x = 2 would mean dividing by zero.'],['3(x − 2) ≥ (x − 2)²','Multiply both sides by (x − 2)². It is positive, so the sign stays the same way round.'],['(x − 2)(x − 5) ≤ 0','Move everything right: (x − 2)² − 3(x − 2) ≤ 0. Take out the common factor (x − 2), leaving x − 2 − 3 = x − 5.'],['2 < x ≤ 5','The product is zero or negative between 2 and 5. Leave out 2.']],
+[['y = (x − 2)² − 4','Complete the square so x appears only once.'],['x = (y − 2)² − 4','Swap x and y. That is what an inverse does.'],['y = 2 + √(x + 4), x ≥ −4','Solve for y. Take the positive root, because the original inputs were at least 2.']],
+[['y = 2√(−(x − 3)) + 1','Factor out the negative so the shift is visible.'],['Reflect in the y-axis, then shift right 3','The negative flips the graph. x − 3 moves it right.'],['Stretch vertically by 2, then up 1','Numbers outside the root change the heights.']],
+[['P(−1) = 0','Try small factors of 6 until one gives zero. So (x + 1) is a factor.'],['P(x) = (x + 1)(x² − 5x + 6)','Divide by the factor you found.'],['(x + 1)(x − 2)(x − 3)','Factorise the quadratic: −2 and −3 add to −5 and multiply to 6.']],
+[['u² − 5u + 4 = 0, where u = 2ˣ','4ˣ is (2ˣ)², so this is a hidden quadratic.'],['u = 1 or u = 4','(u − 1)(u − 4) = 0.'],['x = 0 or 2','Change back: 2⁰ = 1 and 2² = 4.']],
+[['Distances: h√3 and h','tan 30° = h/distance, and tan 45° = h/distance.'],['(h√3)² + h² = 100²','South and east are at right angles, so use Pythagoras.'],['h = 50 m','4h² = 10000, and a height is positive.']],
+[['2 sin(x + π/6) = 1','√(3 + 1) = 2, so combine into one sine.'],['x + π/6 = π/6, 5π/6, 13π/6','Sine is ½ at these angles within the shifted range.'],['x = 0, 2π/3, 2π','Subtract π/6 from each.']],
+[['u = x², v = √(2x + 1)','Two functions multiplied means product rule.'],['u′ = 2x, v′ = 1/√(2x + 1)','For v, the chain rule gives ½ × 2 over the root.'],['y′ = (5x² + 2x)/√(2x + 1)','u′v + uv′, then put over one denominator.']],
+[['Term: 6Cr (x²)⁶⁻ʳ (2/x)ʳ','This is the general term of the expansion.'],['12 − 3r = 0, so r = 4','A constant term has x to the power 0.'],['15 × 2⁴ = 240','6C4 = 15.']],
+[['P(disease and positive) = 0.01 × 0.9 = 0.009','These are the true positives.'],['P(healthy and positive) = 0.99 × 0.05 = 0.0495','These are the false positives.'],['0.009 / 0.0585 ≈ 15.4%','Out of all positives, take the share that are real.']]];
+const fmt=x=>sup(String(x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')).replace(/((?<![A-Za-z¹])\((?:[^()]|\([^()]*\))*\)|[√\d]*π|√?\d+)\/(√\([^()]*\)|\((?:[^()]|\([^()]*\))*\)|√?\d+)/g,(_,n,d)=>{const t=v=>v[0]=='('?v.slice(1,-1):v;return`<span class="f"><span>${t(n)}</span><span>${t(d)}</span></span>`});
+const ICON=['≤','f(x)','∿','x³','eˣ','△','θ','dy','nCr','%'];
+let ses;
+const sl=(p,label,min,max,step,v,cb)=>{const l=el('label','', 'sl',p),t=el('span','',0,l),r=el('input',undefined,0,l);Object.assign(r,{type:'range',min,max,step,value:v});r.oninput=()=>{t.textContent=label+' = '+r.value;cb(+r.value)};t.textContent=label+' = '+v;return r};
+const X=x=>160+20*x,Y=y=>120-20*y;
+const path=(f,cls)=>{let d='',on=0;for(let x=-8;x<=8;x+=.02){const y=f(x);if(!isFinite(y)||Math.abs(y)>9){on=0;continue}d+=(on?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);on=1}return`<path class="${cls}" d="${d}"/>`};
+const AX=[...Array(17)].map((_,i)=>`<path class="g" d="M${i*20} 0V240${i<13?`M0 ${i*20}H320`:''}"/>`).join('')+'<path class="ax" d="M160 0V240M0 120H320"/>';
+const dot=(x,y)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="4"/>`;
+const plot=p=>{const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 320 240');s.setAttribute('role','img');s.setAttribute('aria-label','Interactive graph');p.append(s);return h=>s.innerHTML=AX+h};
+const VIZ={
+2(c){const P=[['x²',x=>x*x,0,k=>k>0?[-Math.sqrt(k),Math.sqrt(k)]:k==0?[0]:[]],['√x',Math.sqrt,0,k=>k>=0?[k*k]:[]],['|x|',Math.abs,0,k=>k>0?[-k,k]:k==0?[0]:[]],['1/x',x=>Math.abs(x)<.03?NaN:1/x,1,k=>k?[1/k]:[]],['eˣ',Math.exp,0,k=>k>0?[Math.log(k)]:[]]],v={a:1,b:1,c:0,d:0};let k=0,T;
+const sel=el('select',undefined,0,c);sel.setAttribute('aria-label','Parent curve');P.forEach((p,i)=>el('option',p[0],0,sel).value=i);
+const draw=plot(c),info=el('p','',0,c);const fn=(q)=>x=>q.a*P[k][1](q.b*(x-q.c))+q.d;
+const up=()=>{const[,f,p]=P[k],px=v.c+p/v.b,py=v.a*f(p)+v.d,n=k==3?`<path class="t" d="M${X(v.c)} 0V240"/>`:'';
+const xs=[...new Set(P[k][3](-v.d/v.a).map(u=>+(v.c+u/v.b).toFixed(2)+0))],y0=fn(v)(0),lab=(x,y,t)=>Math.abs(x)<=7&&Math.abs(y)<=5.5?dot(x,y)+`<text x="${X(x)+5}" y="${Y(y)-6}">${t}</text>`:'';
+const marks=xs.map(x=>lab(x,0,x)).join('')+(isFinite(y0)?lab(0,y0,+y0.toFixed(2)):'')+(k==3?`<text x="${X(v.c)+4}" y="12">x = ${v.c}</text>`:'')+(k>2?`<text x="272" y="${Y(v.d)-4}">y = ${v.d}</text>`:'');
+draw(marks+path(f,'ghost')+(k>2?n+`<path class="t" d="M0 ${Y(v.d)}H320"/>`:'')+(T?path(fn(T),'goal'):'')+path(fn(v),'main')+dot(px,py));
+const exact=T&&['a','b','c','d'].every(n=>v[n]==T[n]),same=T&&[...Array(400)].every((_,j)=>{const x=-8+j*.04+.013;const m=fn(v)(x),n=fn(T)(x);return Object.is(m,n)||Math.abs(m-n)<1e-6});
+info.textContent=`Key point (${+px.toFixed(2)}, ${+py.toFixed(2)})`+(k==3?`. Asymptotes x = ${v.c}, y = ${v.d}`:k==4?`. Asymptote y = ${v.d}`:'')+(isFinite(y0)?`. y-intercept ${+y0.toFixed(2)}`:'. No y-intercept')+(xs.length?`. x-intercepts: ${xs.join(', ')}`:'. No x-intercepts')+(T?exact?'. ✓ Matched a, b, c and d!':same?`. ✓ Same curve with different values. Target: a = ${T.a}, b = ${T.b}, c = ${T.c}, d = ${T.d}`:'. Match the dotted red curve.':'')};
+for(const[n,lo,hi,st] of[['a',-3,3,.5],['b',-2,2,.5],['c',-4,4,1],['d',-4,4,1]]){const r=sl(c,n,lo,hi,st,v[n],x=>{if(!x&&(n=='a'||n=='b')){x=v[n]>0?-st:st;r.value=x;r.previousSibling.textContent=n+' = '+x}v[n]=x;up()})}
+sel.onchange=()=>{k=+sel.value;T=0;up()};btn('Match the target',()=>{T={a:pick([-2,-1,.5,2]),b:pick([-1,1,2]),c:R(-3,3),d:R(-3,3)};up()},c);up()},
+1(c){const F=[['(x − 2)² − 4, x ≥ 2',x=>x>=2?(x-2)**2-4:NaN,y=>y>=-4?2+Math.sqrt(y+4):NaN,'x ≥ 2','y ≥ −4'],['x², x ≥ 0',x=>x>=0?x*x:NaN,Math.sqrt,'x ≥ 0','y ≥ 0'],['eˣ',Math.exp,Math.log,'all real x','y > 0']];let k=0,on=false;
+const r=el('div',undefined,'row',c),draw=plot(c),info=el('p','',0,c);
+const up=()=>{const f=F[k];draw('<path class="t" d="M40 240L280 0"/>'+path(f[1],'main')+(on?path(f[2],'goal'):''));info.textContent=`f(x) = ${f[0]}. Domain ${f[3]}, range ${f[4]}.`+(on?` Inverse (dotted red): domain is ${f[4].replace('y','x')}, range is ${f[3].replace(/x/,'y')}.`:'')};
+btn('Change f',()=>{k=(k+1)%3;up()},r);btn('Reflect in y = x',()=>{on=!on;up()},r);up()},
+5(c){const A=[[0,'0','1','0'],[30,'π/6','√3/2','1/2'],[45,'π/4','√2/2','√2/2'],[60,'π/3','1/2','√3/2'],[90,'π/2','0','1']],L=[];
+for(let d=0;d<360;d+=15){const q=d/90|0,r=q%2?180*((q+1)/2)-d:d-90*q,m=A.find(a=>a[0]==r);if(q%2){const e=A.find(a=>a[0]==(q==1?180-d:360-d));if(e)L.push([d,e])}else if(m)L.push([d,m])}
+const draw=plot(c),info=el('p','',0,c);const up=i=>{const[d,a]=L[i],t=d*Math.PI/180,x=Math.cos(t),y=Math.sin(t),sg=(v,s)=>s=='0'?'0':(v<0?'−':'')+s;
+draw(`<circle class="t" fill="none" cx="160" cy="120" r="100"/><path class="main" d="M160 120L${160+100*x} ${120-100*y}"/><circle cx="${160+100*x}" cy="${120-100*y}" r="5"/>`+[[250,30,'A: all +'],[12,30,'S: sin +'],[12,220,'T: tan +'],[250,220,'C: cos +']].map((l,j)=>`<text x="${l[0]}" y="${l[1]}" font-weight="${j==(d/90|0)?700:400}">${l[2]}</text>`).join(''));
+info.innerHTML=fmt(`θ = ${d}°. (cos θ, sin θ) = (${sg(x,a[2])}, ${sg(y,a[3])})`)};
+const sr=sl(c,'angle',0,L.length-1,1,1,up);sr.previousSibling.textContent='Angle';sr.oninput=()=>up(+sr.value);up(1)},
+7(c){const draw=plot(c),info=el('p','',0,c),f=x=>x*x/4;const up=h=>{const m=1+h/4;draw(path(f,'ghost')+path(x=>f(2)+m*(x-2),'main')+path(x=>x-1,'goal')+dot(2,1)+dot(2+h,f(2+h)));info.textContent=`f(x) = x²/4 at x = 2. h = ${h}: secant gradient ${m.toFixed(3)}. As h → 0 it approaches the tangent gradient, 1.`};sl(c,'h',.05,4,.05,3,up);up(3)}};
+const LAW=['An operation done to both sides keeps the solutions, as long as signs and zeros are respected.','A one-to-one function pairs each output with one input, so the pairs can be reversed.','Each constant changes either the input or the output, so every point moves predictably.','If P(a) = 0 the remainder is zero, so (x − a) divides exactly.','Logs and exponentials undo each other.','Right-angled triangles with equal angles are similar, so their ratios match.','Both sides are the same point on the unit circle described two ways.','Zooming in on a smooth curve makes it look like a straight line.','Each arrangement is counted exactly once.','Conditioning shrinks the sample space to the cases you know happened.'];
+add(0,0,()=>{const a=R(2,5),b=R(1,6),x=R(2,9);return[`Solve ${a}(x + ${b}) = ${a*(x+b)}`,'x = '+x,['x = '+(x+b),'x = '+(x+1),'x = '+(x-1)],`Divide by ${a}, then subtract ${b}.`]});
+add(0,1,()=>{const n=R(2,6);return[`For which k does x² + kx + ${n*n} = 0 have no real roots?`,`−${2*n} < k < ${2*n}`,[`k < −${2*n} or k > ${2*n}`,`−${n} < k < ${n}`,`−${4*n*n} < k < ${4*n*n}`],'The discriminant k² − 4c must be negative.']});
+add(0,2,()=>{const a=R(1,8),b=a+R(1,5);return[`Solve (x − ${a})/(x + ${b}) < 0`,`−${b} < x < ${a}`,[`x < −${b} or x > ${a}`,`−${b} ≤ x ≤ ${a}`,`−${a} < x < ${b}`],'A quotient is negative when top and bottom have opposite signs.']});
+add(1,0,()=>{const a=R(1,9);return[`Domain of √(x − ${a})?`,`x ≥ ${a}`,[`x > ${a}`,`x ≤ ${a}`,`x ≥ −${a}`],'The inside of a square root cannot be negative.']});
+add(1,2,()=>{const a=R(1,5),b=R(1,6),n=R(2,6);return[`f(x) = (x − ${a})² + ${b} for x ≥ ${a}. Find f⁻¹(${b+n*n}).`,a+n,[m(a-n),n,a+n*n],`Solve f(x) = ${b+n*n} with x ≥ ${a}.`]});
+add(7,0,()=>{const a=R(2,5),b=R(1,7),p=R(2,5);return[`f(x) = ${a}x² + ${b}x. Find f′(${p}).`,2*a*p+b,[a*p*p+b*p,2*a*p,a*p+b],`f′(x) = ${2*a}x + ${b}.`]});
+add(6,0,()=>{const[o,a,h]=pick(T);return[`θ is acute and sin θ = ${o}/${h}. Find cos θ.`,`${a}/${h}`,[`${o}/${a}`,`${a}/${o}`,`${h}/${a}`],'Use sin²θ + cos²θ = 1.']});
+add(8,0,()=>{const n=R(3,6),f=[1,1,2,6,24,120,720];return[`In how many orders can ${n} different books sit on a shelf?`,f[n],[n*n,2**n,f[n-1]],`${n}! arrangements.`]});
+add(8,1,()=>{const n=R(5,7),f=[1,1,2,6,24,120,720,5040];return[`In how many ways can ${n} people sit at a round table?`,f[n-1],[f[n],f[n-2],n*(n-1)],`Fix one person: (${n} − 1)!.`]});
+add(8,2,()=>{const[w,v,n]=pick([['LEVEL',30,120],['BANANA',60,720],['PEPPER',60,720],['COFFEE',180,720],['SUCCESS',420,5040],['BALLOON',1260,5040]]);return[`How many arrangements of the letters of ${w}?`,v,[n,n/2,2*v],'Divide by the factorial of each repeat count.']});
+add(7,2,()=>{const b=R(1,5),p=R(1,4),g=2*p+b,y=p*p+b*p;return[`Find the equation of the normal to y = x² + ${b}x at x = ${p}.`,`x + ${g}y = ${p+g*y}`,[`x − ${g}y = ${p-g*y}`,`${g}x − y = ${g*p-y}`,`x + ${g}y = ${g*p+y}`],`Point (${p}, ${y}). Normal gradient is the negative reciprocal of ${g}.`]});
+const HINT=['Check which values are impossible, then keep both sides balanced.','Work from the inside out, or swap x and y for an inverse.','Ask what happens to x (inside) and to y (outside).','Think about P(a) and the sum and product of roots.','Rewrite using index laws or log laws.','Draw the triangle and label what you know.','Which identity links what you have to what you want?','Name the rule first: power, chain, product or quotient.','Does order matter? Are any items identical or forced together?','What is the total you are choosing from?'];
+const seen={},shape=x=>x.replace(/\d+/g,'#');let timer,sprint=false,prevShape='';
+const clean=o=>{const n=x=>Number.isFinite(x)&&x>=0?x:0,r={v:2,d:{},err:{},streak:n(o.streak),best:n(o.best)};if(!o.d||typeof o.d!='object')throw 0;M.forEach((_,i)=>{const d=o.d[i];if(d)r.d[i]=[Math.min(n(d[0]),n(d[1])),n(d[1])]});['Sign','Domain','Rule choice','Arithmetic'].forEach(k=>{if(o.err&&o.err[k])r.err[k]=n(o.err[k])});if(o.theme=='dark'||o.theme=='light')r.theme=o.theme;return r};
+function sheet(){head('tF');M.forEach((t,i)=>{const d=el('details',undefined,'sheet');el('summary',t[0],0,d);const u=el('ul',undefined,0,d);t[2].forEach(x=>el('li',x,0,u));el('p','Trap: '+TRAP[i],0,d)})}
+let typed=false;
+let S={v:2,d:{},streak:0,best:0};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('mlab')))}catch(e){}
+if(S.theme)document.documentElement.dataset.theme=S.theme;
+const save=()=>{try{localStorage.setItem('mlab',JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+let topic=-1,level=0,last='';
+function el(tag,text,cls,parent){const e=document.createElement(tag);if(text!==undefined)e.innerHTML=fmt(String(text));if(cls)e.className=cls;(parent||$('view')).append(e);return e}
+const btn=(t,f,p,c)=>{const b=el('button',t,c,p);b.onclick=f;return b};
+function head(t){clearInterval(timer);['tL','tP','tS','tF'].forEach(i=>$(i).classList.toggle('on',i==t));$('view').textContent='';stats()}
+function learn(){head('tL');const c=el('div',undefined,'tiles');M.forEach((t,i)=>{const d=S.d[i],pc=d?Math.round(100*d[0]/Math.max(d[1],5)):0,b=btn('',()=>lesson(i),c,'tile');const ring=el('span',ICON[i],'ring',b);ring.style.setProperty('--p',pc);el('span',t[0],0,b);el('span',t[1],'pill p'+t[1][0]+(t[1].length>1?'2':''),b);el('small',d?`${Math.round(100*d[0]/d[1])}% of ${d[1]} tried`:'Not started',0,b)})}
+function lesson(i){head('tL');const t=M[i],c=el('div',undefined,'sheet');el('h2',t[0],0,c);el('p',PLAIN[i],'plain',c);if(KEY[i])el('p','Notation: '+KEY[i],0,c);const u=el('ul',undefined,0,c);t[2].forEach(x=>el('li',x,0,u));
+el('p','Worked example: '+t[3],'q',c);const steps=el('ol',undefined,'steps',c);let n=0;const b=btn('Show first step',()=>{const li=el('li',undefined,0,steps),st=STEPS[i][n++];el('b',st[0],0,li);el('span','Why: '+st[1],0,li);b.textContent='Show next step';if(n==STEPS[i].length){b.remove();quick.disabled=false;quick.textContent='Quick check'}},c);
+el('p','Why this works: '+LAW[i],0,c);if(VIZ[i]){el('h2','Explore it',0,c);VIZ[i](c)}const more=el('details',undefined,0,c);el('summary','Why it matters, common trap and checking tip',0,more);el('p','Why it matters: '+WHY[i],0,more);el('p','Common trap: '+TRAP[i],0,more);el('p','Check your answer: '+CHECK[i],0,more);
+const box=el('div',undefined,0,c),quick=btn('Quick check (show all steps first)',()=>{quick.disabled=true;const q=M[i][5][0][0](),a=String(q[1]);el('p',q[0],'q',box);const w=el('div',undefined,'opts',box);mix([...new Set([a,...q[2].map(String)])]).forEach(o=>{const b=btn(o,()=>{const good=o==a;[...w.children].forEach(x=>{x.disabled=true;if(x.dataset.v==a)x.classList.add('ok')});if(!good)b.classList.add('no');el('p',(good?'Correct. ':'Not quite. ')+q[3],0,box)},w,'opt');b.dataset.v=o})},c);quick.disabled=true;const r=el('div',undefined,'row',c);btn('Practise this topic',()=>{topic=i;practise()},r);btn('All topics',learn,r)}
+function practise(){head('tP');ses={n:0,right:0,len:10,queue:[],missed:[],due:[]};const r=el('div',undefined,'row');const sel=el('select',undefined,0,r);sel.setAttribute('aria-label','Topic');
+['Mixed topics',...M.map(t=>t[0])].forEach((n,i)=>{el('option',n,0,sel).value=i-1});sel.value=topic;sel.onchange=()=>{topic=+sel.value;practise()};
+const r2=el('div',undefined,'row');['Easy','Medium','Hard'].forEach((n,i)=>btn(n,()=>{level=i;practise()},r2,i==level?'on':''));btn(sprint?'Timer: 5 min sprint':'Timer: off',()=>{sprint=!sprint;practise()},r);btn(typed?'Typing answers':'Multiple choice',()=>{typed=!typed;practise()},r);if(sprint){ses.len=1e9;const end=Date.now()+3e5,t=el('p','Time left 5:00','q'),tick=()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));t.textContent=`Time left ${s/60|0}:${String(s%60).padStart(2,'0')}`;if(!s){$('view').querySelector('.sheet')?.remove();summary()}};timer=setInterval(tick,500)}ask()}
+function ask(){let i,q,f,lv=level,tries=0;const k=ses.due.findIndex(d=>d.at<=ses.n);
+if(ses.queue.length)[i,lv,q,f]=ses.queue.shift();else{if(k>=0)({i,f,lv}=ses.due.splice(k,1)[0]);else{i=topic<0?R(0,M.length-1):topic;f=pick(M[i][5][lv])}
+const old=seen[i]||[];do{if(k<0&&tries)f=pick(M[i][5][lv]);q=f();tries++}while(tries<40&&(new Set([q[1],...q[2]].map(String)).size<4||old.includes(q[0])||(tries<20&&shape(q[0])==prevShape)))}last=q[0];seen[i]=[...(seen[i]||[]),q[0]].slice(-6);prevShape=shape(q[0]);
+const ans=String(q[1]),opts=[...new Set([ans,...q[2].map(String)])];
+for(let k=1;opts.length<4;k++){const v=String(Number(ans)+k);if(v=='NaN')break;if(!opts.includes(v))opts.push(v)}
+mix(opts);
+const c=el('div',undefined,'sheet');el('p',`Question ${ses.n+1}${ses.len<1e9?' of '+ses.len:''}. ${M[i][0]}, ${['easy','medium','hard'][lv]}, ${typed&&!isNaN(val(ans))?'typed':'multiple choice'}`,'small',c);el('span',M[i][1],'pill p'+M[i][1][0]+(M[i][1].length>1?'2':''),c);el('p',q[0],'q',c);
+const type=typed&&!isNaN(val(ans)),box=el('div',undefined,type?'':'opts',c);let bs=[];const hb=btn('Hint',()=>{hb.disabled=true;el('p','Hint: '+HINT[i],0,hb.parentNode)},el('div',undefined,'row',c));hb.id='hint';
+if(type){const inp=el('input',undefined,0,box);inp.setAttribute('aria-label','Your answer');inp.placeholder='e.g. 7 or 3/4';const go=()=>{if(inp.value.trim()&&!inp.disabled){inp.disabled=true;bs[0].disabled=true;answer(inp.value)}};bs=[btn('Check',go,box)];inp.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();go()}};inp.focus()}
+else bs=opts.map(o=>btn(o,()=>answer(o),box,'opt'));
+function answer(o){hb.disabled=true;const good=type?Math.abs(val(o)-val(ans))<(ans.includes('%')?.05:1e-6):o==ans,d=S.d[i]=S.d[i]||[0,0];d[1]++;ses.n++;if(good)ses.right++;else{ses.missed.push([i,lv,q,f]);ses.due.push({at:ses.n+2,i,f,lv})}recent.push(good);if(recent.length>10)recent.shift();if(good){d[0]++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;save();
+if(type){const f=el('p',(good?'✓ Correct: ':'✗ The answer is ')+ans,good?'ok':'no',c);if(good)burst(f)}else bs.forEach((b,k)=>{b.disabled=true;if(opts[k]==ans){b.classList.add('ok');b.innerHTML=fmt('✓ '+ans);if(good)burst(b)}else if(opts[k]==o){b.classList.add('no');b.innerHTML=fmt('✗ '+o)}});
+stats();
+el('mark',q[3],0,el('p',undefined,0,c));const r=el('div',undefined,'row',c);if(!good){el('p','What went wrong?',0,c);const tags=el('div',undefined,'row',c);['Sign','Domain','Rule choice','Arithmetic'].forEach(n=>btn(n,()=>{S.err=S.err||{};S.err[n]=(S.err[n]||0)+1;save();tags.textContent='Logged: '+n},tags))}
+const next=btn(ses.n<ses.len?'Next question':'See summary',()=>{c.remove();ses.n<ses.len?ask():summary()},r);next.id='next';next.focus();if(!good)btn('Revise this lesson',()=>lesson(i),r)}}
+function summary(){clearInterval(timer);const c=el('div',undefined,'sheet'),miss=ses.missed;el('h2',`You got ${ses.right} of ${ses.len<1e9?ses.len:ses.n}`,0,c);
+miss.forEach(x=>{el('p',x[2][0],'q',c);el('p','Answer: '+x[2][1]+'. '+x[2][3],0,c)});
+const r=el('div',undefined,'row',c);if(miss.length)btn('Retry those',()=>{ses={n:0,right:0,len:miss.length,queue:miss.slice(),missed:[],due:[]};c.remove();ask()},r);btn('New session',practise,r);btn('Back to Learn',learn,r)}
+function burst(a){const p=a.getBoundingClientRect();for(let k=0;k<18;k++){const e=el('i',undefined,'bit',document.body);e.style.cssText=`left:${p.left+p.width/2}px;top:${p.top}px;background:${['#ffcf1f','#2f55d4','#e5606a'][k%3]};--x:${R(-160,160)}px;--y:${R(-150,60)}px`;setTimeout(()=>e.remove(),900)}}
+function progress(){head('tS');const c=el('div',undefined,'sheet');el('h2','Your progress',0,c);const acc=k=>S.d[k][0]/S.d[k][1],fresh=[...M.keys()].filter(k=>!S.d[k]),weak=[...M.keys()].filter(k=>S.d[k]&&acc(k)<1).sort((a,b)=>acc(a)-acc(b)),row=el('div',undefined,'row',c);
+const go=(label,k)=>{const b=btn(label,()=>{topic=k;practise()},row);b.disabled=k===undefined};go('Try something new',fresh[0]);go('Fix my weakest',weak[0]);M.forEach((t,i)=>{const d=S.d[i]||[0,0];const bar=el('progress',undefined,0,c);bar.max=Math.max(d[1],5);bar.value=d[0];el('p',`${t[0]}: ${d[1]?`${d[0]} of ${d[1]} correct (${Math.round(100*d[0]/d[1])}%)`:'not started'}`,0,c)});
+el('p','Mistake log: '+(Object.entries(S.err||{}).map(([k,v])=>k+' '+v).join(', ')||'nothing yet'),0,c);const area=el('textarea',undefined,0,c);area.rows=3;area.placeholder='Exported progress appears here. Paste it back to import.';area.setAttribute('aria-label','Progress JSON');const io=el('div',undefined,'row',c),msg=el('p','',0,c);
+btn('Export JSON',()=>{area.value=JSON.stringify(S);area.select();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([area.value],{type:'application/json'}));a.download='maths-progress.json';a.click();msg.textContent='Copy the text above, or keep the downloaded file.'},io);
+btn('Import JSON',()=>{try{S=clean(JSON.parse(area.value));save();if(S.theme)document.documentElement.dataset.theme=S.theme;recent.length=0;progress()}catch(e){msg.textContent='That is not valid progress data. Nothing was changed.'}},io);
+const file=el('input',undefined,0,c);file.type='file';file.accept='.json';file.setAttribute('aria-label','Load progress file');file.onchange=async()=>{area.value=await file.files[0].text();msg.textContent='File loaded. Press Import JSON.'};
+let armed=0;const b=btn('Reset progress',()=>{if(!armed++){b.textContent='Press again to reset';b.classList.add('no');return}S={d:{},streak:0,best:0,theme:S.theme};recent.length=0;save();progress()},c)}
+$('tL').onclick=learn;$('tP').onclick=practise;$('tS').onclick=progress;$('tF').onclick=sheet;$('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=S.theme=dark?'light':'dark';save()};
+document.onkeydown=e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(e.key=='n'||e.key=='N'){const x=$('next');if(x)x.click();return}const b=document.querySelectorAll('.opt')[e.key-1];if(b&&!b.disabled)b.click()};
+learn();
+</script></body></html>
