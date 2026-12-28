@@ -36,6 +36,9 @@ i.bit{position:fixed;width:8px;height:8px;pointer-events:none;animation:fly .9s 
 @media(max-width:600px){h1{font-size:1.05rem}#stats{order:3;width:100%}.sheet{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}i.bit{display:none}}
 #amb{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}main{position:relative;z-index:1}i.bit{z-index:20}
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:var(--shadow);border-radius:99px}main{padding-bottom:90px}
+#tutor{position:fixed;right:12px;bottom:calc(72px + env(safe-area-inset-bottom,0px));z-index:21;width:min(390px,calc(100% - 24px));max-height:min(600px,calc(100% - 90px));overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:0 12px 40px #0005}#tutor[hidden]{display:none}#tutor .row{margin:8px 0}#tutor input{width:100%;margin-bottom:6px}#tutor .dock input{width:auto;margin:0}
+#tlog{max-height:240px;overflow-y:auto}.me,.bot{border-radius:12px;padding:8px 12px;margin:6px 0}.me{background:var(--line);color:var(--on);margin-left:40px}.bot{border:1px solid var(--hair)}
 </style>
 </head><body><div id="top"><header class="bar"><h1>Maths Study Lab</h1><span id="stats"></span><button id="theme">Light / dark</button></header>
 
@@ -182,7 +185,7 @@ add(6,1,()=>{const a=pick([20,30,40,50,70]);return[`Solve sin x cos ${a}° + cos
 add(6,2,()=>{const[q,a,w]=pick([['√3 sin x + cos x = 1','0, 2π/3, 2π','2 sin(x + π/6) = 1|x + π/6 = π/6, 5π/6, 13π/6'],['sin x + cos x = 1','0, π/2, 2π','√2 sin(x + π/4) = 1|x + π/4 = π/4, 3π/4, 9π/4'],['√3 sin x − cos x = 1','π/3, π','2 sin(x − π/6) = 1|x − π/6 = π/6, 5π/6'],['sin x + √3 cos x = 2','π/6','2 sin(x + π/3) = 2|x + π/3 = π/2'],['sin x − cos x = 1','π/2, π','√2 sin(x − π/4) = 1|x − π/4 = π/4, 3π/4']]);return[`Solve ${q} for 0 ≤ x ≤ 2π.`,a,['π/6, 5π/6','π/3, 5π/3','0, π, 2π','π/2, 3π/2','π/4, 3π/4'],`Write the left side as R sin(x ± α).|${w}|So x = ${a}.`]});
 let pool=null;const HINT=['Check which values are impossible, then keep both sides balanced.','Work from the inside out, or swap x and y for an inverse.','Ask what happens to x (inside) and to y (outside).','Think about P(a) and the sum and product of roots.','Rewrite using index laws or log laws.','Draw the triangle and label what you know.','Which identity links what you have to what you want?','Name the rule first: power, chain, product or quotient.','Does order matter? Are any items identical or forced together?','What is the total you are choosing from?'];
 const seen={},shape=x=>x.replace(/\d+/g,'#');let timer,sprint=false,prevShape='';
-const clean=o=>{const n=x=>Number.isFinite(x)&&x>=0?x:0,r={v:2,d:{},err:{},streak:n(o.streak),best:n(o.best)};if(!o.d||typeof o.d!='object')throw 0;M.forEach((_,i)=>{const d=o.d[i];if(d)r.d[i]=[Math.min(n(d[0]),n(d[1])),n(d[1])]});r.ex={};EX.forEach((q,i)=>q[2].forEach((p,j)=>{const v=o.ex&&o.ex[i+'-'+j];if(Number.isInteger(v)&&v>=0&&v<=p[1])r.ex[i+'-'+j]=v}));r.at={};['Sign','Domain','Rule choice','Arithmetic'].forEach(k=>{if(o.err&&o.err[k])r.err[k]=n(o.err[k]);const t=o.at&&o.at[k];if(Array.isArray(t)){const u=t.filter(j=>Number.isInteger(j)&&M[j]);if(u.length)r.at[k]=u}});if(o.theme=='dark'||o.theme=='light')r.theme=o.theme;return r};
+const clean=o=>{const n=x=>Number.isFinite(x)&&x>=0?x:0,r={v:2,d:{},err:{},streak:n(o.streak),best:n(o.best)};if(!o.d||typeof o.d!='object')throw 0;M.forEach((_,i)=>{const d=o.d[i];if(d)r.d[i]=[Math.min(n(d[0]),n(d[1])),n(d[1])]});r.ex={};EX.forEach((q,i)=>q[2].forEach((p,j)=>{const v=o.ex&&o.ex[i+'-'+j];if(Number.isInteger(v)&&v>=0&&v<=p[1])r.ex[i+'-'+j]=v}));r.t={};M.forEach((_,i)=>{if(Number.isInteger(o.t&&o.t[i]))r.t[i]=o.t[i]});if(M[o.last]&&Number.isInteger(o.last))r.last=o.last;r.at={};['Sign','Domain','Rule choice','Arithmetic'].forEach(k=>{if(o.err&&o.err[k])r.err[k]=n(o.err[k]);const t=o.at&&o.at[k];if(Array.isArray(t)){const u=t.filter(j=>Number.isInteger(j)&&M[j]);if(u.length)r.at[k]=u}});if(o.theme=='dark'||o.theme=='light')r.theme=o.theme;return r};
 function sheet(){head('tF');let f='All';const q=el('input');q.type='search';q.placeholder='Search rules and traps';q.setAttribute('aria-label','Search formulas');const bar=el('div',undefined,'row'),grid=el('div',undefined,'cards');
 const draw=()=>{grid.textContent='';M.forEach((t,i)=>{if(f!='All'&&!t[1].includes(f))return;if(!(t[0]+t[2].join(' ')+TRAP[i]).toLowerCase().includes(q.value.toLowerCase()))return;const d=el('div',undefined,'sheet',grid);el('span',t[1],'pill p'+t[1][0]+(t[1].length>1?'2':''),d);el('h2',t[0],0,d);const r=el('div',undefined,'rule',d);el('small','Key rules',0,r);t[2].forEach(x=>el('div',x,0,r));el('p','Exam trap: '+TRAP[i],'trap',d)});if(!grid.children.length)el('p','No matches.',0,grid)};
 ['All','A','X'].forEach(n=>{const b=btn(n,()=>{f=n;[...bar.children].forEach(x=>x.classList.toggle('on',x==b));draw()},bar,'chip'+(n==f?' on':''))});q.oninput=draw;draw()}
@@ -195,7 +198,7 @@ const $=id=>document.getElementById(id);
 let topic=-1,level=0,last='';
 function el(tag,text,cls,parent){const e=document.createElement(tag);if(text!==undefined)e.innerHTML=fmt(String(text));if(cls)e.className=cls;(parent||$('view')).append(e);return e}
 const btn=(t,f,p,c)=>{const b=el('button',t,c,p);b.onclick=f;return b};
-function head(t){ambient(false);clearInterval(timer);['tL','tP','tS','tF','tE'].forEach(i=>$(i).classList.toggle('on',i==t));$('view').textContent='';stats()}
+function head(t){Object.assign(ctx,{view:t,question:null,topicIndex:null,done:false,step:0,working:''});clearInterval(timer);['tL','tP','tS','tF','tE'].forEach(i=>$(i).classList.toggle('on',i==t));$('view').textContent='';stats()}
 const cv=document.createElement('canvas');cv.id='amb';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);
 const SYM=['dy/dx','f⁻¹(x)','sin²θ + cos²θ = 1','ⁿCᵣ','eˣ','∫','Δ = b² − 4ac','π/6','ln x','P(A|B)','(a + b)ⁿ','|x − h|','α + β + γ','f′(x)','y = x'];
 const still=matchMedia('(prefers-reduced-motion: reduce)');let ambOn=true,home=false,raf=0,pts=[],prev=0;
@@ -203,18 +206,55 @@ try{ambOn=localStorage.getItem('mlab-ambient')!='off'}catch(e){}
 const CURVES=[x=>x*x,x=>Math.sin(x*Math.PI*2),x=>Math.abs(x)<.16?NaN:.16/x];
 function seed(){const d=devicePixelRatio||1,w=innerWidth,H=innerHeight;cv.width=w*d;cv.height=H*d;cv.getContext('2d').setTransform(d,0,0,d,0,0);
 const cols=Math.max(2,Math.round(w/210)),rows=Math.ceil(H/125);pts=[];for(let i=0;i<cols*rows;i++){const near=i%2;pts.push({s:SYM[i%SYM.length],c:i%5==2?CURVES[(i/5|0)%3]:null,x:(i%cols+.2+Math.random()*.6)*w/cols,y:(Math.floor(i/cols)+Math.random()*.7)*H/rows,v:near?8+Math.random()*4:3+Math.random()*2,z:near?19+Math.random()*6:12+Math.random()*3,a:near?.3:.17,ph:Math.random()*7})}}
-let clock=0;
-function paint(dt){const g=cv.getContext('2d'),H=innerHeight,ink=getComputedStyle(document.documentElement).getPropertyValue('--muted');clock+=dt;g.clearRect(0,0,innerWidth,H);g.fillStyle=g.strokeStyle=ink;g.textAlign='center';
+let clock=0,ink='';
+function paint(dt){const g=cv.getContext('2d'),H=innerHeight;clock+=dt;g.clearRect(0,0,innerWidth,H);g.fillStyle=g.strokeStyle=ink;g.textAlign='center';
 for(const p of pts){p.y-=p.v*dt;if(p.y<-60)p.y=H+60;g.save();g.globalAlpha=p.a;g.translate(p.x+Math.sin(clock*.25+p.ph)*p.z,p.y);g.rotate(Math.sin(clock*.18+p.ph)*.14);
 if(p.c){const k=p.z*2.6;g.lineWidth=p.z/11;g.beginPath();let on=false;for(let j=-50;j<=50;j++){const x=j/50,y=p.c(x);if(!isFinite(y)){on=false;continue}g[on?'lineTo':'moveTo'](x*k,-y*k*.6);on=true}g.stroke();g.globalAlpha=p.a*.6;g.lineWidth=1;g.beginPath();g.moveTo(-k,0);g.lineTo(k,0);g.moveTo(0,-k*.7);g.lineTo(0,k*.7);g.stroke()}
 else{g.font=`${p.z}px 'Atkinson Hyperlegible',system-ui,sans-serif`;g.fillText(p.s,0,0)}g.restore()}}
 function frame(t){raf=requestAnimationFrame(frame);if(t-prev<33)return;paint(prev?Math.min(.1,(t-prev)/1000):0);prev=t}
-function ambient(v){home=v;cancelAnimationFrame(raf);raf=0;prev=0;cv.getContext('2d').clearRect(0,0,innerWidth,innerHeight);if(!home||!ambOn||document.hidden)return;if(!pts.length)seed();paint(0);if(!still.matches)raf=requestAnimationFrame(frame)}
+function ambient(v){home=v;cancelAnimationFrame(raf);raf=0;prev=0;cv.getContext('2d').clearRect(0,0,innerWidth,innerHeight);if(!home||!ambOn||document.hidden)return;ink=getComputedStyle(document.documentElement).getPropertyValue('--muted');if(!pts.length)seed();paint(0);if(!still.matches)raf=requestAnimationFrame(frame)}
 const redraw=()=>ambient(home);
 document.addEventListener('visibilitychange',redraw);still.addEventListener('change',redraw);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
 addEventListener('resize',()=>{if(cv.width!=Math.floor(innerWidth*(devicePixelRatio||1)))pts=[];else if(Math.abs(cv.height/(devicePixelRatio||1)-innerHeight)<120)return;else pts=[];redraw()});
 new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-let course='All',fromHome=false;
+const ctx={view:'tL',topicIndex:null,question:null,answer:null,working:'',picked:null,lastWrong:null,done:false,step:0};
+const today=()=>Math.floor((Date.now()-new Date().getTimezoneOffset()*6e4)/864e5),notes={};
+function pad(p,k='practise'){const d=el('details',undefined,0,p);el('summary','Scratchpad',0,d);const t=el('textarea',undefined,0,d);t.rows=5;t.setAttribute('aria-label','Scratchpad');t.value=notes[k]||'';t.oninput=()=>notes[k]=t.value}
+let api={url:'',model:'',key:''};try{Object.assign(api,JSON.parse(localStorage.getItem('mlab-api')))}catch(e){}
+const fab=el('button','Ask tutor','primary',document.body);fab.id='fab';
+const dr=el('aside','',0,document.body);dr.id='tutor';dr.hidden=true;dr.setAttribute('aria-label','Tutor');
+const hd=el('div','','row',dr);el('b','Tutor',0,hd);const banner=el('div','',0,dr),log=el('div','',0,dr),chips=el('div','','row',dr),ask2=el('div','','dock',dr);
+log.id='tlog';log.setAttribute('aria-live','polite');
+const say=(t,me)=>{const m=el('div',t,me?'me':'bot',log);log.scrollTop=log.scrollHeight;return m};
+let focus=null,chat=[];
+const current=()=>focus||(ctx.question?ctx:null);
+function tutor(kind){const c=current(),i=c?c.topicIndex:ctx.topicIndex;
+if(i==null)return say('Open a lesson or question first, or tell me which topic. What are you stuck on?');
+const answered=focus||ctx.done;
+if(kind=='Nudge')return say(`${HINT[i]} ${KEY[i]||''} What is the first thing you would write down?`);
+if(kind=='Why the trap?')return say(`Common trap: ${TRAP[i]} To check: ${CHECK[i]} Did your method do that?`);
+if(kind=='Next step'){const lines=c&&answered?c.working.split(/\||(?<=\.) /).filter(Boolean):!c&&ctx.view=='tL'?STEPS[i].map(s=>s[0]+'. Why: '+s[1]):M[i][2];
+const head=c&&!answered?'A rule to try: ':'';return say(ctx.step<lines.length?head+lines[ctx.step++]:'That is all I have offline. Try finishing it, then tell me your answer.')}
+if(kind=='Similar drill'){const f=(c&&c.f)||M[i][5][0][0],q=f(),m=say('Try this: '+q[0]);btn('Show answer',function(){this.remove();say(`${q[1]}. ${q[3].replace(/\|/g,' ')}`)},m)}
+if(kind=='why')return say(LAW[i]+' Can you say which step uses that?')}
+const offline=t=>tutor(/trap|wrong|mistake/i.test(t)?'Why the trap?':/step|next|how/i.test(t)?'Next step':/why/i.test(t)?'why':/similar|another|drill/i.test(t)?'Similar drill':'Nudge');
+async function send(t){say(t,1);if(!(api.url&&api.model&&api.key))return offline(t);const wait=say('Thinking…'),c=current();
+const sys='You are a Socratic maths tutor for NSW Year 11 Advanced and Extension 1. Guide with one short step or question. Do not give the final answer to an unanswered question. Context: '+JSON.stringify({topic:M[(c||ctx).topicIndex]?.[0],question:c?.question,studentAnswer:c?.picked,correctAnswer:c?.answer,working:c?.working});
+chat.push({role:'user',content:t});
+try{const r=await fetch(api.url.replace(/\/+$/,'')+'/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+api.key},body:JSON.stringify({model:api.model,messages:[{role:'system',content:sys},...chat.slice(-8)]})});if(!r.ok)throw 0;const a=(await r.json()).choices[0].message.content;chat.push({role:'assistant',content:a});wait.remove();say(a)}
+catch(e){wait.remove();say('The API did not respond, so here is offline help.');offline(t)}}
+function openTutor(){dr.hidden=false;focus=null;banner.textContent='';const w=ctx.lastWrong;
+if(w&&ctx.done&&ctx.question==w.question){focus=w;ctx.step=0;el('p',`Want help with the one you just missed? ${w.question} You chose ${w.picked}.`,'trap',banner)}
+if(!log.children.length)say('Offline tutor. Pick a button or type a question.');inp2.focus()}
+const shut=()=>{dr.hidden=true;fab.focus()};
+btn('Close',shut,hd);['Nudge','Next step','Why the trap?','Similar drill'].forEach(n=>btn(n,()=>{say(n,1);tutor(n)},chips));
+const inp2=el('input',undefined,0,ask2);inp2.placeholder='Type a question';inp2.setAttribute('aria-label','Message the tutor');
+const go2=()=>{const t=inp2.value.trim();if(t){inp2.value='';send(t)}};btn('Send',go2,ask2);inp2.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();go2()}};
+const set=el('details','',0,dr);el('summary','Optional API settings',0,set);el('p','Works with OpenAI-compatible APIs. Blank means offline. A saved key can be read by anyone using this browser.','small',set);
+const f={};[['url','Base URL','url'],['model','Model','text'],['key','API key','password']].forEach(([k,l,t])=>{const x=f[k]=el('input',undefined,0,set);x.type=t;x.placeholder=l;x.setAttribute('aria-label',l);x.value=api[k]||'';x.oninput=()=>api[k]=x.value.trim()});
+const sr=el('div','','row',set);btn('Save on this device',()=>{try{localStorage.setItem('mlab-api',JSON.stringify(api))}catch(e){}},sr);btn('Forget key',()=>{api={url:'',model:'',key:''};chat=[];Object.values(f).forEach(x=>x.value='');try{localStorage.removeItem('mlab-api')}catch(e){}},sr);
+fab.onclick=()=>dr.hidden?openTutor():shut();dr.onkeydown=e=>{if(e.key=='Escape')shut()};
+ambient(true);let course='All',fromHome=false;
 function learn(){head('tL');if(fromHome){sprint=false;fromHome=false}
 const all=Object.values(S.d),tried=all.reduce((n,d)=>n+d[1],0),right=all.reduce((n,d)=>n+d[0],0);
 const card=el('div',undefined,'sheet home'),nums=el('div',undefined,'nums',card);
@@ -222,7 +262,9 @@ const card=el('div',undefined,'sheet home'),nums=el('div',undefined,'nums',card)
 const acts=el('div',undefined,'row',card),acc=k=>S.d[k][0]/S.d[k][1],weak=[...M.keys()].filter(k=>S.d[k]&&acc(k)<1).sort((a,b)=>acc(a)-acc(b))[0];
 btn('Fix my weakest',()=>{topic=weak;pool=null;sprint=false;practise()},acts).disabled=weak===undefined;
 btn('5-min sprint',()=>{topic=-1;pool=null;sprint=fromHome=true;practise()},acts);
-const am=btn('',()=>{ambOn=!ambOn;try{localStorage.setItem('mlab-ambient',ambOn?'on':'off')}catch(e){}label();ambient(true)},acts),label=()=>{am.textContent='Ambient formulas: '+(ambOn?'on':'off');am.setAttribute('aria-pressed',ambOn)};label();ambient(true);const pills=el('div',undefined,'row');pills.setAttribute('aria-label','Filter topics by course');
+const now=today(),due=Object.keys(S.t||{}).map(Number).filter(j=>S.d[j]&&now-S.t[j]>=(S.d[j][0]/S.d[j][1]<.8?2:7)).sort((a,b)=>S.t[a]-S.t[b])[0],next=due??S.last;
+if(next!==undefined&&M[next])btn(`${due!==undefined?'Due for review':'Resume'}: ${M[next][0]}`,()=>{topic=next;pool=null;sprint=false;practise()},acts);
+const am=btn('',()=>{ambOn=!ambOn;try{localStorage.setItem('mlab-ambient',ambOn?'on':'off')}catch(e){}label();ambient(true)},acts),label=()=>{am.textContent='Ambient formulas: '+(ambOn?'on':'off');am.setAttribute('aria-pressed',ambOn)};label();const pills=el('div',undefined,'row');pills.setAttribute('aria-label','Filter topics by course');
 ['All','A','X'].forEach(n=>{const b=btn(n,()=>{course=n;learn()},pills,'chip'+(course==n?' on':''));b.setAttribute('aria-pressed',course==n)});
 const grid=el('div',undefined,'tiles');M.forEach((t,i)=>{if(course!='All'&&!t[1].includes(course))return;
 const d=S.d[i]||[0,0],few=d[1]<5,pc=few?0:Math.round(100*d[0]/d[1]),done=!few&&pc>=80,wrong=d[1]-d[0],b=btn('',()=>lesson(i),grid,'tile');
@@ -230,7 +272,7 @@ if(wrong)el('span',wrong+(wrong==1?' mistake':' mistakes'),'miss',b);
 const ring=el('span',done?'✓':ICON[i],'ring'+(few?' few':done?' done':''),b);ring.style.setProperty('--p',pc);
 el('span',t[0],0,b);el('span',t[1],'pill p'+t[1][0]+(t[1].length>1?'2':''),b);
 el('small',!d[1]?'Not started':few?`${d[1]} of 5 tries to rate`:`${done?'Mastered, ':''}${pc}% of ${d[1]}`,0,b)})}
-function lesson(i){head('tL');const t=M[i],c=el('div',undefined,'sheet');el('h2',t[0],0,c);el('p',PLAIN[i],'plain',c);if(KEY[i])el('p','Notation: '+KEY[i],0,c);const u=el('ul',undefined,0,c);t[2].forEach(x=>el('li',x,0,u));
+function lesson(i){head('tL');ctx.topicIndex=i;const t=M[i],c=el('div',undefined,'sheet');el('h2',t[0],0,c);el('p',PLAIN[i],'plain',c);if(KEY[i])el('p','Notation: '+KEY[i],0,c);const u=el('ul',undefined,0,c);t[2].forEach(x=>el('li',x,0,u));
 el('p','Worked example: '+t[3],'q',c);const steps=el('ol',undefined,'steps',c);let n=0;const b=btn('Show first step',()=>{const li=el('li',undefined,0,steps),st=STEPS[i][n++];el('b',st[0],0,li);el('span','Why: '+st[1],0,li);b.textContent='Show next step';if(n==STEPS[i].length){b.remove();quick.disabled=false;quick.textContent='Quick check'}},c);
 el('p','Why this works: '+LAW[i],0,c);if(VIZ[i]){const w=el('div',undefined,'split');w.append(c);const v=el('div',undefined,'sheet viz',w);el('h2','Explore it',0,v);VIZ[i](v)}const more=el('details',undefined,0,c);el('summary','Why it matters, common trap and checking tip',0,more);el('p','Why it matters: '+WHY[i],0,more);el('p','Common trap: '+TRAP[i],0,more);el('p','Check your answer: '+CHECK[i],0,more);
 const box=el('div',undefined,0,c),quick=btn('Quick check (show all steps first)',()=>{quick.disabled=true;const q=M[i][5][0][0](),a=String(q[1]);el('p',q[0],'q',box);const w=el('div',undefined,'opts',box);mix([...new Set([a,...q[2].map(String)])]).forEach(o=>{const b=btn(o,()=>{const good=o==a;[...w.children].forEach(x=>{x.disabled=true;if(x.dataset.v==a)x.classList.add('ok')});if(!good)b.classList.add('no');el('p',(good?'Correct. ':'Not quite. ')+q[3],0,box)},w,'opt');b.dataset.v=o})},c);quick.disabled=true;const r=el('div',undefined,'row',c);btn('Practise this topic',()=>{topic=i;practise()},r);btn('All topics',learn,r)}
@@ -240,14 +282,14 @@ const r2=el('div',undefined,'seg',strip);['Easy','Medium','Hard'].forEach((n,i)=
 function ask(){let i,q,f,lv=level,tries=0;const k=ses.due.findIndex(d=>d.at<=ses.n);
 if(ses.queue.length)[i,lv,q,f]=ses.queue.shift();else{if(k>=0)({i,f,lv}=ses.due.splice(k,1)[0]);else{i=topic<0?(pool?pick(pool):R(0,M.length-1)):topic;f=pick(M[i][5][lv])}
 const old=seen[i]||[];do{if(k<0&&tries)f=pick(M[i][5][lv]);q=f();tries++}while(tries<40&&(new Set([q[1],...q[2]].map(String)).size<4||old.includes(q[0])||(tries<20&&shape(q[0])==prevShape)))}last=q[0];seen[i]=[...(seen[i]||[]),q[0]].slice(-6);prevShape=shape(q[0]);
-const ans=String(q[1]),opts=[...new Set([ans,...q[2].map(String)])];
+Object.assign(ctx,{topicIndex:i,question:q[0],answer:String(q[1]),working:q[3],picked:null,f,done:false,step:0});const ans=String(q[1]),opts=[...new Set([ans,...q[2].map(String)])];
 for(let k=1;opts.length<4;k++){const v=String(Number(ans)+k);if(v=='NaN')break;if(!opts.includes(v))opts.push(v)}
 mix(opts);
-const c=el('div',undefined,'sheet qcard');el('p',`Question ${ses.n+1}${ses.len<1e9?' of '+ses.len:''}. ${M[i][0]}, ${['easy','medium','hard'][lv]}, ${typed&&!isNaN(val(ans))?'typed':'multiple choice'}`,'small',c);el('span',M[i][1],'pill p'+M[i][1][0]+(M[i][1].length>1?'2':''),c);el('p',q[0],'q',c);
+const c=el('div',undefined,'sheet qcard');el('p',`Question ${ses.n+1}${ses.len<1e9?' of '+ses.len:''}. ${M[i][0]}, ${['easy','medium','hard'][lv]}, ${typed&&!isNaN(val(ans))?'typed':'multiple choice'}`,'small',c);el('span',M[i][1],'pill p'+M[i][1][0]+(M[i][1].length>1?'2':''),c);el('p',q[0],'q',c);pad(c);
 const type=typed&&!isNaN(val(ans)),box=el('div',undefined,type?'dock':'opts',c);let bs=[];const hb=btn('Hint',()=>{hb.disabled=true;el('p','Hint: '+HINT[i],0,hb.parentNode)},el('div',undefined,'row',c));hb.id='hint';
 if(type){const inp=el('input',undefined,0,box);inp.setAttribute('aria-label','Your answer');inp.placeholder='e.g. 7 or 3/4';const go=()=>{if(inp.value.trim()&&!inp.disabled){inp.disabled=true;bs[0].disabled=true;answer(inp.value)}};bs=[btn('Check',go,box)];btn('/',()=>{if(!inp.disabled){inp.value+='/';inp.focus()}},box);inp.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();go()}};inp.focus()}
 else bs=opts.map(o=>btn(o,()=>answer(o),box,'opt'));
-function answer(o){hb.disabled=true;const good=type?Math.abs(val(o)-val(ans))<(ans.includes('%')?.05:1e-6):o==ans,d=S.d[i]=S.d[i]||[0,0];d[1]++;ses.n++;if(good)ses.right++;else{ses.missed.push([i,lv,q,f]);ses.due.push({at:ses.n+2,i,f,lv})}recent.push(good);if(recent.length>10)recent.shift();if(good){d[0]++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;save();
+function answer(o){hb.disabled=true;const good=type?Math.abs(val(o)-val(ans))<(ans.includes('%')?.05:1e-6):o==ans,d=S.d[i]=S.d[i]||[0,0];d[1]++;ctx.picked=o;ctx.done=true;ctx.step=0;if(!good)ctx.lastWrong={topicIndex:i,question:q[0],picked:o,answer:ans,working:q[3],f,f};S.t=S.t||{};S.t[i]=today();S.last=i;ses.n++;if(good)ses.right++;else{ses.missed.push([i,lv,q,f]);ses.due.push({at:ses.n+2,i,f,lv})}recent.push(good);if(recent.length>10)recent.shift();if(good){d[0]++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;save();
 if(type){const f=el('p',(good?'✓ Correct: ':'✗ The answer is ')+ans,good?'ok':'no',c);if(good)burst(f)}else bs.forEach((b,k)=>{b.disabled=true;if(opts[k]==ans){b.classList.add('ok');b.innerHTML=fmt('✓ '+ans);if(good)burst(b)}else if(opts[k]==o){b.classList.add('no');b.innerHTML=fmt('✗ '+o)}});
 stats();
 const W=q[3].split('|');el('mark',W[0],0,el('p',undefined,0,c));if(W.length>1){const fw=btn('Show full working',()=>{fw.remove();W.slice(1).forEach(x=>el('li',x,0,ol))},el('div',undefined,'row',c)),ol=el('ol',undefined,'steps',c)}const r=el('div',undefined,'row',c);if(!good){el('p','What went wrong?',0,c);const tags=el('div',undefined,'row tags',c);['Sign','Domain','Rule choice','Arithmetic'].forEach(n=>btn(n,()=>{S.err=S.err||{};S.err[n]=(S.err[n]||0)+1;S.at=S.at||{};S.at[n]=[...new Set([...(S.at[n]||[]),i])];save();tags.textContent='Logged: '+n},tags))}
@@ -262,8 +304,8 @@ const c=el('div',undefined,'sheet');el('h2','Topic mastery',0,c);
 const acc=j=>S.d[j][0]/S.d[j][1],fresh=[...M.keys()].filter(j=>!S.d[j]),weak=[...M.keys()].filter(j=>S.d[j]&&acc(j)<1).sort((a,b)=>acc(a)-acc(b)),row=el('div',undefined,'row',c);
 const go=(label,j)=>{btn(label,()=>{topic=j;pool=null;practise()},row).disabled=j===undefined};go('Try something new',fresh[0]);go('Fix my weakest',weak[0]);
 M.forEach((t,i)=>{const d=S.d[i]||[0,0],r=el('div',undefined,'mrow',c);el('span',t[0],0,r);el('small',d[1]?`${d[0]} of ${d[1]}, ${Math.round(100*acc(i))}%, ${d[1]-d[0]} wrong`:'not started',0,r);const p=el('progress',undefined,0,r);p.max=Math.max(d[1],5);p.value=d[0]});
-const mk=el('div',undefined,'sheet');el('h2','Mistake breakdown',0,mk);const errs=Object.entries(S.err||{}),top=Math.max(1,...errs.map(e=>e[1]));if(!errs.length)el('p','Nothing tagged yet.',0,mk);
-errs.forEach(([n,v])=>{const r=el('div',undefined,'mrow',mk);el('span',n,0,r);el('small',v,0,r);const p=el('progress',undefined,0,r);p.max=top;p.value=v;if(S.at&&S.at[n])btn(`Drill ${n.toLowerCase()} topics`,()=>{pool=S.at[n];topic=-1;practise()},r)});
+const mk=el('div',undefined,'sheet');el('h2','Mistake breakdown',0,mk);const errs=Object.entries(S.err||{}),top=Math.max(1,...errs.map(e=>e[1]));if(!errs.length)el('p','Nothing tagged yet.',0,mk);const dt=el('select',undefined,0,mk);dt.setAttribute('aria-label','Topic for mistake drills');['All topics',...M.map(t=>t[0])].forEach((n,i)=>el('option',n,0,dt).value=i-1);dt.hidden=!errs.length;
+errs.forEach(([n,v])=>{const r=el('div',undefined,'mrow',mk);el('span',n,0,r);el('small',v,0,r);const p=el('progress',undefined,0,r);p.max=top;p.value=v;if(S.at&&S.at[n]){const db=btn(`Drill ${n.toLowerCase()} topics`,()=>{const t=S.at[n].filter(j=>dt.value<0||j==dt.value);if(t.length){pool=t;topic=-1;practise()}else db.textContent=`No ${n.toLowerCase()} mistakes in that topic`},r)}});
 const b=el('div',undefined,'sheet');el('h2','Backup and restore',0,b);const area=el('textarea',undefined,0,b);area.rows=3;area.placeholder='Exported progress appears here. Paste it back to import.';area.setAttribute('aria-label','Progress JSON');const io=el('div',undefined,'row',b),msg=el('p','','small',b);
 btn('Export JSON',()=>{area.value=JSON.stringify(S);area.select();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([area.value],{type:'application/json'}));a.download='maths-progress.json';a.click();msg.textContent='Exported.'},io);
 btn('Copy JSON',async()=>{area.value=JSON.stringify(S);area.select();try{await navigator.clipboard.writeText(area.value);msg.textContent='Copied.'}catch(e){msg.textContent='Select the text above and copy it.'}},io);
@@ -300,12 +342,12 @@ const EX=[
 ['Find the exact length of the altitude from A to BC.',2,'14√3 = 1/2 × 13 × h|h = 28√3/13']]]];
 function exams(){head('tE');const top=el('p','Work on paper, then open the solution and mark yourself honestly.',0),tot=el('p','','score');S.ex=S.ex||{};
 const max=EX.reduce((n,q)=>n+q[2].reduce((a,p)=>a+p[1],0),0),show=()=>{tot.textContent=`Your marks: ${Object.values(S.ex).reduce((a,b)=>a+b,0)} of ${max}. ${Object.keys(S.ex).length} of ${EX.reduce((n,q)=>n+q[2].length,0)} parts marked`};show();
-EX.forEach((q,i)=>{const c=el('div',undefined,'sheet');el('small',`${q[0]}, question ${i+1}`,0,c);el('p',q[1],'q',c);
+EX.forEach((q,i)=>{const c=el('div',undefined,'sheet');el('small',`${q[0]}, question ${i+1}`,0,c);el('p',q[1],'q',c);pad(c,'exam'+i);
 q[2].forEach((p,j)=>{const id=i+'-'+j,box=el('div',undefined,0,c);el('p',`(${'abcd'[j]}) ${p[0]} [${p[1]} ${p[1]>1?'marks':'mark'}]`,0,box);
-const b=btn('Show solution',()=>{b.remove();const u=el('ol',undefined,'steps',box);p[2].split('|').forEach(x=>el('li',x,0,u));if(p[3])p[3](box);
+const b=btn('Show solution',()=>{b.remove();Object.assign(ctx,{topicIndex:q[0]=='Functions'?1:6,question:q[1]+' '+p[0],working:p[2],answer:null,picked:null,done:true,step:0,f:null});const u=el('ol',undefined,'steps',box);p[2].split('|').forEach(x=>el('li',x,0,u));if(p[3])p[3](box);
 const sel=el('select',undefined,0,box);sel.setAttribute('aria-label','Marks you earned');el('option','Mark yourself',0,sel).value='';for(let m=0;m<=p[1];m++)el('option',`${m} of ${p[1]}`,0,sel).value=m;sel.value=S.ex[id]??'';
 sel.onchange=()=>{if(sel.value==='')delete S.ex[id];else S.ex[id]=+sel.value;save();show()}},box)})})}
 $('tE').onclick=exams;$('tL').onclick=learn;$('tP').onclick=practise;$('tS').onclick=progress;$('tF').onclick=sheet;$('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=S.theme=dark?'light':'dark';save()};
-document.onkeydown=e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(e.key=='n'||e.key=='N'){const x=$('next');if(x)x.click();return}const b=document.querySelectorAll('.opt')[e.key-1];if(b&&!b.disabled)b.click()};
+document.onkeydown=e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.target.closest?.('#tutor')||e.ctrlKey||e.metaKey)return;if(e.key=='n'||e.key=='N'){const x=$('next');if(x)x.click();return}const b=document.querySelectorAll('.opt')[e.key-1];if(b&&!b.disabled)b.click()};
 learn();
 </script></body></html>
