@@ -5,57 +5,42 @@
 <meta name="claude:search" content="A study app for NSW Year 11 Maths Advanced and Extension 1. Read short lessons, then answer endlessly generated multiple-choice questions at easy, medium or hard. Styled like a graph-paper exercise book.">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light;--bg:#f4f8ff;--grid:#d5e2f7;--card:#fff;--ink:#17254d;--line:#2f55d4;--hi:#ffe45c;--ok:#c8f2d3;--no:#ffd3d3}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#101a33;--grid:#1e2c50;--card:#18254a;--ink:#e8eeff;--line:#8ea8ff;--hi:#6e5b00;--ok:#175232;--no:#6b2633}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#101a33;--grid:#1e2c50;--card:#18254a;--ink:#e8eeff;--line:#8ea8ff;--hi:#6e5b00;--ok:#175232;--no:#6b2633}
-*{box-sizing:border-box}
-body{margin:0;font:17px/1.55 'Atkinson Hyperlegible',system-ui,sans-serif;color:var(--ink);background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px;background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);min-height:100vh}
-main{max-width:720px;margin:auto;padding:20px 16px 60px}
-h1,h2{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.1;margin:0 0 12px}
-h1{font-size:2.3rem}
-nav,.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-button,select{font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:9px 14px;cursor:pointer;transition:transform .15s}
-button:hover:not(:disabled){transform:translateY(-2px)}
-button:focus-visible,select:focus-visible{outline:3px solid var(--ink)}
-button.on{background:var(--line);color:var(--bg)}
-.sheet{background:var(--card);padding:22px;border-left:4px solid #e5606a;border-radius:4px 12px 12px 4px;animation:turn .35s ease}
-.list button{display:block;width:100%;text-align:left;margin:8px 0}
-.opt{display:block;width:100%;text-align:left;margin:10px 0}
-.opt:disabled{cursor:default}
-.ok{background:var(--ok)!important;animation:pop .4s}
-.no{background:var(--no)!important;animation:shake .4s}
-mark{background:linear-gradient(var(--hi),var(--hi)) no-repeat 0/100% 100%;color:inherit;animation:swipe .6s ease;padding:0 4px}
-.q{font-size:1.25rem;font-weight:700}
-i.bit{position:fixed;width:9px;height:9px;pointer-events:none;animation:fly .9s ease-out forwards}
-@keyframes turn{from{opacity:0;transform:translateX(24px)}}
-@keyframes pop{50%{transform:scale(1.04)}}
-@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-@keyframes swipe{from{background-size:0 100%}}
-@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(300deg);opacity:0}}
+:root{box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);color-scheme:light;--bg:#f5f7fc;--grid:#e6ecf7;--card:#fff;--ink:#16213f;--muted:#5a6585;--hair:#dbe1ee;--line:#2b4fc7;--on:#fff;--x:#7b3aa8;--hi:#fdf0a6;--ok:#dcf3e3;--okl:#24804a;--no:#fde2e2;--nol:#b83d48;--shadow:0 1px 2px #16213f0d,0 8px 24px #16213f0d}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0e1526;--grid:#172138;--card:#161f36;--ink:#e9edf8;--muted:#a3adca;--hair:#2b3757;--line:#93abff;--on:#0e1526;--x:#c99bea;--hi:#57490a;--ok:#173f2b;--okl:#6fd098;--no:#4d222c;--nol:#ff949c;--shadow:0 8px 24px #0004}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0e1526;--grid:#172138;--card:#161f36;--ink:#e9edf8;--muted:#a3adca;--hair:#2b3757;--line:#93abff;--on:#0e1526;--x:#c99bea;--hi:#57490a;--ok:#173f2b;--okl:#6fd098;--no:#4d222c;--nol:#ff949c;--shadow:0 8px 24px #0004}
+*{box-sizing:border-box}body{margin:0;font:16px/1.6 'Atkinson Hyperlegible',system-ui,sans-serif;color:var(--ink);background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;min-height:100vh;font-variant-numeric:tabular-nums}
+h1,h2,.q,.nums b{font-family:'Bricolage Grotesque',system-ui,sans-serif;line-height:1.25;letter-spacing:-.01em}h1{font-size:1.2rem;margin:0 auto 0 0;display:flex;gap:9px;align-items:center}h1:before{content:"∑";display:grid;place-items:center;width:32px;height:32px;border-radius:9px;background:var(--line);color:var(--on)}h2{font-size:1.35rem;margin:0 0 12px}
+#top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--card);border-bottom:1px solid var(--hair)}#top>*{max-width:1040px;margin:auto;padding:8px 16px}.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#stats{display:flex;gap:6px}#stats span{border:1px solid var(--hair);border-radius:99px;padding:1px 10px;font-size:.8rem;white-space:nowrap}
+nav{display:flex;gap:4px;overflow-x:auto}nav button{border:0;border-radius:8px;white-space:nowrap;background:none;color:var(--muted)}
+main{max-width:1040px;margin:auto;padding:20px 16px 60px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--hair);border-radius:10px;padding:8px 14px;max-width:100%}button,select{cursor:pointer;min-height:40px;transition:border-color .15s,transform .15s}button:hover:not(:disabled){border-color:var(--line);transform:translateY(-1px)}:focus-visible{outline:3px solid var(--line);outline-offset:2px}button.on,nav button.on,#next,.primary{background:var(--line);color:var(--on);border-color:var(--line)}button:disabled:not(.opt){opacity:.45;cursor:default}#next{font-weight:700;padding:10px 24px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.sheet{background:var(--card);border:1px solid var(--hair);border-radius:14px;padding:22px;margin-bottom:16px;box-shadow:var(--shadow);animation:turn .3s ease}
+.split{display:grid;gap:16px;align-items:start}@media(min-width:860px){.split{grid-template-columns:1fr 1fr}.viz{position:sticky;top:calc(var(--hh,110px) + 12px)}}
+.strip,.qcard{max-width:760px;margin:0 auto 14px}.strip .row{margin:0 0 8px}.seg{display:inline-flex;gap:2px;padding:3px;background:var(--card);border:1px solid var(--hair);border-radius:12px}.seg button{border:0}.time{margin:0;font-weight:700;color:var(--nol)}
+.small,small{font-size:.83rem;color:var(--muted)}.q{font-size:1.2rem;font-weight:600}.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}.opt{display:block;width:100%;text-align:left;padding:14px 16px;border-width:2px}.dock{display:flex;gap:8px;flex-wrap:wrap}.dock input{flex:1;min-width:8em}.tags button{border-radius:99px;font-size:.85rem}
+.ok,button.ok{background:var(--ok);border-color:var(--okl);color:var(--ink);animation:pop .4s}.no,button.no{background:var(--no);border-color:var(--nol);color:var(--ink);animation:shake .4s}mark{background:var(--hi);color:inherit;padding:2px 6px;border-radius:4px}
+ol.steps{list-style:none;padding:0;counter-reset:s}ol.steps li{counter-increment:s;position:relative;padding:4px 0 16px 40px;animation:turn .3s}ol.steps li:before{content:counter(s);position:absolute;left:0;top:3px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);color:var(--line);display:grid;place-items:center;font-size:.8rem;background:var(--card);z-index:1}ol.steps li:not(:last-child):after{content:"";position:absolute;left:13px;top:29px;bottom:-3px;border-left:1px solid var(--hair)}ol.steps b{display:block}
+.pill{font-size:.72rem;border-radius:99px;padding:1px 9px;color:var(--on);background:var(--line)}.pX{background:var(--x)}.pA2{background:linear-gradient(90deg,var(--line),var(--x))}
+.tiles,.kpis,.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}.cards{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));align-items:start}.cards .sheet{margin:0}
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:26px 10px 14px;box-shadow:var(--shadow)}.ring{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:radial-gradient(var(--card) 60%,#0000 62%),conic-gradient(var(--rc,var(--line)) calc(var(--p)*1%),var(--hair) 0)}.ring.few{background:none;border:2px dashed var(--muted)}.ring.done{--rc:var(--okl)}.miss{position:absolute;top:6px;right:8px;font-size:.7rem;background:var(--no);color:var(--nol);border-radius:99px;padding:0 7px}
+.nums{display:flex;gap:36px;flex-wrap:wrap}.nums b{display:block;font-size:2rem}.home .row{margin-bottom:0}.chip{border-radius:99px}.kpis .sheet{margin:0;padding:14px}.kpis b{display:block;font-size:1.7rem}
+.mrow{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:10px 0;border-bottom:1px solid var(--hair)}.mrow progress{grid-column:1/-1;width:100%;height:8px;accent-color:var(--line)}
+.score{position:sticky;top:calc(var(--hh,110px) + 8px);z-index:5;padding:10px 16px;margin:0 0 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.rule{border-left:3px solid var(--line);padding-left:12px}.trap{background:var(--no);border-radius:8px;padding:8px 12px}textarea,input[type=search]{width:100%}summary{cursor:pointer;margin:10px 0}
+.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:2px 3px;line-height:1.3}.f>span:first-child{border-bottom:1.5px solid;padding:0 4px}
+svg{display:block;width:100%;max-width:520px;margin:10px auto;fill:currentColor;font-size:11px}svg path{fill:none;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round}svg text{paint-order:stroke;stroke:var(--card);stroke-width:3px}svg .g{stroke:var(--grid);stroke-width:1}svg .ax{stroke:currentColor;stroke-width:1}svg .main{stroke:var(--line)}svg .ghost,svg .t{stroke:var(--muted);stroke-width:1.2;stroke-dasharray:6 4}svg .goal{stroke:var(--nol);stroke-dasharray:2 4}
+.sl{display:grid;grid-template-columns:8em 1fr;align-items:center;gap:8px}.sl input{padding:0;border:0;accent-color:var(--line)}
+i.bit{position:fixed;width:8px;height:8px;pointer-events:none;animation:fly .9s ease-out forwards}
+@keyframes turn{from{opacity:0;transform:translateY(8px)}}@keyframes pop{50%{transform:scale(1.02)}}@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}@keyframes fly{to{transform:translate(var(--x),var(--y)) rotate(300deg);opacity:0}}
+@media(max-width:600px){h1{font-size:1.05rem}#stats{order:3;width:100%}.sheet{padding:16px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}i.bit{display:none}}
-.sheet{border-top:4px solid var(--line);box-shadow:0 8px 20px #17254d26,6px 6px 0 -1px var(--grid)}
-.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px}.opts .opt{margin:0}
-.pill{font-size:.75rem;border-radius:99px;padding:2px 9px;margin-left:8px;color:#fff;background:#2f55d4}.pX{background:#8a3fb5}.pA2{background:linear-gradient(90deg,#2f55d4,#8a3fb5)}
-input,progress{font:inherit;color:inherit;accent-color:var(--line)}input{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:9px;margin-right:8px}progress{width:100%}
-.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:10px 14px}.bar h1{font-size:1.5rem;margin:0 auto 0 0}.small{font-size:.85rem;opacity:.8;margin-top:0}
-:root{--grid:#e3ecfb}:root[data-theme=dark]{--grid:#17233f}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--grid:#17233f}}
-.bar{border-width:1px;border-color:var(--grid)}.sheet{box-shadow:0 12px 30px #0000001a}
-ol.steps{padding-left:28px}ol.steps li{padding:10px 0 10px 6px;border-bottom:1px solid var(--grid);animation:turn .35s}ol.steps b{display:block}
-.plain{font-size:1.1rem}
-.f{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25}.f>span:first-child{border-bottom:1.5px solid;padding:0 4px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.tile{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}.tile .pill{margin:0}
-.ring{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(var(--card) 58%,#0000 60%),conic-gradient(var(--rc,var(--line)) calc(var(--p)*1%),#8890b055 0);font-weight:700}summary{cursor:pointer;margin:12px 0}
-svg{display:block;width:100%;max-width:480px;margin:10px auto;fill:currentColor;font-size:12px}svg path{fill:none;stroke-width:2.5}svg .g{stroke:var(--grid);stroke-width:1}svg .ax{stroke:currentColor;stroke-width:1}svg .main{stroke:var(--line)}svg .ghost,svg .t{stroke:currentColor;stroke-width:1.2;stroke-dasharray:6 4;opacity:.6}svg .goal{stroke:#e5606a;stroke-dasharray:2 4}
-.sl{display:grid;grid-template-columns:8.5em 1fr;align-items:center;gap:8px}button:disabled:not(.opt){opacity:.45}
-textarea{width:100%;font:inherit;color:inherit;background:var(--card);border:2px solid var(--line);border-radius:8px}svg path{stroke-linejoin:round;stroke-linecap:round}svg text{paint-order:stroke;stroke:var(--card);stroke-width:3px}
-input:not([type]){width:9em;max-width:100%}
-.nums{display:flex;gap:28px;flex-wrap:wrap}.nums b{display:block;font-size:1.8rem;line-height:1.1}.home{padding:16px 18px;margin-bottom:4px}.home .row{margin:12px 0 0}
-.chip{border-radius:99px;padding:5px 18px}.tile{position:relative;padding-top:24px}.miss{position:absolute;top:4px;right:6px;font-size:.72rem;background:var(--no);border-radius:99px;padding:0 7px}
-.ring.few{background:none;border:3px dashed #8890b0}.ring.done{--rc:#2e9e5b;box-shadow:0 0 0 2px #2e9e5b}
-</style></head><body><main>
-<header class="bar"><h1>Maths Study Lab</h1><span id="stats"></span><button id="theme">Light / dark</button></header>
+#amb{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}main{position:relative;z-index:1}i.bit{z-index:20}
+</style>
+</head><body><div id="top"><header class="bar"><h1>Maths Study Lab</h1><span id="stats"></span><button id="theme">Light / dark</button></header>
 
-<nav><button id="tL">Learn</button><button id="tP">Practise</button><button id="tS">Progress</button><button id="tF">Formulas &amp; traps</button></nav>
+<nav><button id="tL">Learn</button><button id="tP">Practise</button><button id="tS">Progress</button><button id="tE">Exam questions</button><button id="tF">Formulas &amp; traps</button></nav></div><main>
+
 <div id="view"></div>
 </main>
 <script>
@@ -129,7 +114,7 @@ add(3,0,()=>{const r=R(1,9),q=R(2,9);return[`Find the product of the roots of x�
 const WHY=['Algebra is inside almost every other topic.','Leads to inverse trig functions in Year 12.','Year 12 applies these transformations to trig graphs.','Root multiplicity returns in calculus curve sketching.','Year 12 differentiates and integrates these.','The base for Year 12 trig graphs and calculus.','Needed later to integrate sin²x and cos²x.','The foundation for Year 12 integration.','Feeds into the binomial distribution.','Leads to random variables in Year 12.'];
 const CHECK=['Substitute a value from your solution set back in.','Test that f(f⁻¹(x)) gives x.','Test one point on the new graph.','Substitute your root into P(x).','Put your x back in: every log input must be positive.','Is the size sensible? The longest side faces the largest angle.','Try one angle in both sides.','Compare with the gradient between two very close points.','Try a tiny case and list the outcomes.','A probability must be between 0 and 1.'];
 const recent=[];
-const stats=()=>{$('stats').textContent=`Streak ${S.streak}, best ${S.best}`+(recent.length?`, last ${recent.length}: ${recent.filter(Boolean).length} right`:'')};
+const stats=()=>{const a=Object.values(S.d),n=a.reduce((x,d)=>x+d[1],0);$('stats').innerHTML=`<span>Streak ${+S.streak}</span><span>Best ${+S.best}</span><span>Accuracy ${n?Math.round(100*a.reduce((x,d)=>x+d[0],0)/n)+'%':'–'}</span>`+(recent.length?`<span>Last ${recent.length}: ${recent.filter(Boolean).length}</span>`:'');document.documentElement.style.setProperty('--hh',$('top').offsetHeight+'px')};
 const PLAIN=['Find every number that makes a statement true.','A function is a machine: one input gives exactly one output.','Changing a formula moves or stretches its picture.','A polynomial’s factors tell you where its graph meets the x-axis.','A logarithm asks: what power gives this number?','Trig links angles to side lengths.','Identities are different ways of writing the same thing.','A derivative is the gradient of a curve at one point.','Counting without listing every possibility.','Probability measures how likely something is.'];
 const KEY={0:'|x| means the distance of x from 0.',1:'f⁻¹(x) is the inverse function, not 1/f(x).',3:'α, β, γ are the roots. Σα means add them all.',5:'π radians = 180°. θ is an angle.',8:'nCr counts ways to choose r from n when order doesn’t matter.'};
 const STEPS=[
@@ -197,8 +182,10 @@ add(6,1,()=>{const a=pick([20,30,40,50,70]);return[`Solve sin x cos ${a}° + cos
 add(6,2,()=>{const[q,a,w]=pick([['√3 sin x + cos x = 1','0, 2π/3, 2π','2 sin(x + π/6) = 1|x + π/6 = π/6, 5π/6, 13π/6'],['sin x + cos x = 1','0, π/2, 2π','√2 sin(x + π/4) = 1|x + π/4 = π/4, 3π/4, 9π/4'],['√3 sin x − cos x = 1','π/3, π','2 sin(x − π/6) = 1|x − π/6 = π/6, 5π/6'],['sin x + √3 cos x = 2','π/6','2 sin(x + π/3) = 2|x + π/3 = π/2'],['sin x − cos x = 1','π/2, π','√2 sin(x − π/4) = 1|x − π/4 = π/4, 3π/4']]);return[`Solve ${q} for 0 ≤ x ≤ 2π.`,a,['π/6, 5π/6','π/3, 5π/3','0, π, 2π','π/2, 3π/2','π/4, 3π/4'],`Write the left side as R sin(x ± α).|${w}|So x = ${a}.`]});
 let pool=null;const HINT=['Check which values are impossible, then keep both sides balanced.','Work from the inside out, or swap x and y for an inverse.','Ask what happens to x (inside) and to y (outside).','Think about P(a) and the sum and product of roots.','Rewrite using index laws or log laws.','Draw the triangle and label what you know.','Which identity links what you have to what you want?','Name the rule first: power, chain, product or quotient.','Does order matter? Are any items identical or forced together?','What is the total you are choosing from?'];
 const seen={},shape=x=>x.replace(/\d+/g,'#');let timer,sprint=false,prevShape='';
-const clean=o=>{const n=x=>Number.isFinite(x)&&x>=0?x:0,r={v:2,d:{},err:{},streak:n(o.streak),best:n(o.best)};if(!o.d||typeof o.d!='object')throw 0;M.forEach((_,i)=>{const d=o.d[i];if(d)r.d[i]=[Math.min(n(d[0]),n(d[1])),n(d[1])]});r.at={};['Sign','Domain','Rule choice','Arithmetic'].forEach(k=>{if(o.err&&o.err[k])r.err[k]=n(o.err[k]);const t=o.at&&o.at[k];if(Array.isArray(t)){const u=t.filter(j=>Number.isInteger(j)&&M[j]);if(u.length)r.at[k]=u}});if(o.theme=='dark'||o.theme=='light')r.theme=o.theme;return r};
-function sheet(){head('tF');M.forEach((t,i)=>{const d=el('details',undefined,'sheet');el('summary',t[0],0,d);const u=el('ul',undefined,0,d);t[2].forEach(x=>el('li',x,0,u));el('p','Trap: '+TRAP[i],0,d)})}
+const clean=o=>{const n=x=>Number.isFinite(x)&&x>=0?x:0,r={v:2,d:{},err:{},streak:n(o.streak),best:n(o.best)};if(!o.d||typeof o.d!='object')throw 0;M.forEach((_,i)=>{const d=o.d[i];if(d)r.d[i]=[Math.min(n(d[0]),n(d[1])),n(d[1])]});r.ex={};EX.forEach((q,i)=>q[2].forEach((p,j)=>{const v=o.ex&&o.ex[i+'-'+j];if(Number.isInteger(v)&&v>=0&&v<=p[1])r.ex[i+'-'+j]=v}));r.at={};['Sign','Domain','Rule choice','Arithmetic'].forEach(k=>{if(o.err&&o.err[k])r.err[k]=n(o.err[k]);const t=o.at&&o.at[k];if(Array.isArray(t)){const u=t.filter(j=>Number.isInteger(j)&&M[j]);if(u.length)r.at[k]=u}});if(o.theme=='dark'||o.theme=='light')r.theme=o.theme;return r};
+function sheet(){head('tF');let f='All';const q=el('input');q.type='search';q.placeholder='Search rules and traps';q.setAttribute('aria-label','Search formulas');const bar=el('div',undefined,'row'),grid=el('div',undefined,'cards');
+const draw=()=>{grid.textContent='';M.forEach((t,i)=>{if(f!='All'&&!t[1].includes(f))return;if(!(t[0]+t[2].join(' ')+TRAP[i]).toLowerCase().includes(q.value.toLowerCase()))return;const d=el('div',undefined,'sheet',grid);el('span',t[1],'pill p'+t[1][0]+(t[1].length>1?'2':''),d);el('h2',t[0],0,d);const r=el('div',undefined,'rule',d);el('small','Key rules',0,r);t[2].forEach(x=>el('div',x,0,r));el('p','Exam trap: '+TRAP[i],'trap',d)});if(!grid.children.length)el('p','No matches.',0,grid)};
+['All','A','X'].forEach(n=>{const b=btn(n,()=>{f=n;[...bar.children].forEach(x=>x.classList.toggle('on',x==b));draw()},bar,'chip'+(n==f?' on':''))});q.oninput=draw;draw()}
 let typed=false;
 let S={v:2,d:{},streak:0,best:0};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem('mlab')))}catch(e){}
@@ -208,16 +195,34 @@ const $=id=>document.getElementById(id);
 let topic=-1,level=0,last='';
 function el(tag,text,cls,parent){const e=document.createElement(tag);if(text!==undefined)e.innerHTML=fmt(String(text));if(cls)e.className=cls;(parent||$('view')).append(e);return e}
 const btn=(t,f,p,c)=>{const b=el('button',t,c,p);b.onclick=f;return b};
-function head(t){clearInterval(timer);['tL','tP','tS','tF'].forEach(i=>$(i).classList.toggle('on',i==t));$('view').textContent='';stats()}
+function head(t){ambient(false);clearInterval(timer);['tL','tP','tS','tF','tE'].forEach(i=>$(i).classList.toggle('on',i==t));$('view').textContent='';stats()}
+const cv=document.createElement('canvas');cv.id='amb';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);
+const SYM=['dy/dx','f⁻¹(x)','sin²θ + cos²θ = 1','ⁿCᵣ','eˣ','∫','Δ = b² − 4ac','π/6','ln x','P(A|B)','(a + b)ⁿ','|x − h|','α + β + γ','f′(x)','y = x'];
+const still=matchMedia('(prefers-reduced-motion: reduce)');let ambOn=true,home=false,raf=0,pts=[],prev=0;
+try{ambOn=localStorage.getItem('mlab-ambient')!='off'}catch(e){}
+const CURVES=[x=>x*x,x=>Math.sin(x*Math.PI*2),x=>Math.abs(x)<.16?NaN:.16/x];
+function seed(){const d=devicePixelRatio||1,w=innerWidth,H=innerHeight;cv.width=w*d;cv.height=H*d;cv.getContext('2d').setTransform(d,0,0,d,0,0);
+const cols=Math.max(2,Math.round(w/210)),rows=Math.ceil(H/125);pts=[];for(let i=0;i<cols*rows;i++){const near=i%2;pts.push({s:SYM[i%SYM.length],c:i%5==2?CURVES[(i/5|0)%3]:null,x:(i%cols+.2+Math.random()*.6)*w/cols,y:(Math.floor(i/cols)+Math.random()*.7)*H/rows,v:near?8+Math.random()*4:3+Math.random()*2,z:near?19+Math.random()*6:12+Math.random()*3,a:near?.3:.17,ph:Math.random()*7})}}
+let clock=0;
+function paint(dt){const g=cv.getContext('2d'),H=innerHeight,ink=getComputedStyle(document.documentElement).getPropertyValue('--muted');clock+=dt;g.clearRect(0,0,innerWidth,H);g.fillStyle=g.strokeStyle=ink;g.textAlign='center';
+for(const p of pts){p.y-=p.v*dt;if(p.y<-60)p.y=H+60;g.save();g.globalAlpha=p.a;g.translate(p.x+Math.sin(clock*.25+p.ph)*p.z,p.y);g.rotate(Math.sin(clock*.18+p.ph)*.14);
+if(p.c){const k=p.z*2.6;g.lineWidth=p.z/11;g.beginPath();let on=false;for(let j=-50;j<=50;j++){const x=j/50,y=p.c(x);if(!isFinite(y)){on=false;continue}g[on?'lineTo':'moveTo'](x*k,-y*k*.6);on=true}g.stroke();g.globalAlpha=p.a*.6;g.lineWidth=1;g.beginPath();g.moveTo(-k,0);g.lineTo(k,0);g.moveTo(0,-k*.7);g.lineTo(0,k*.7);g.stroke()}
+else{g.font=`${p.z}px 'Atkinson Hyperlegible',system-ui,sans-serif`;g.fillText(p.s,0,0)}g.restore()}}
+function frame(t){raf=requestAnimationFrame(frame);if(t-prev<33)return;paint(prev?Math.min(.1,(t-prev)/1000):0);prev=t}
+function ambient(v){home=v;cancelAnimationFrame(raf);raf=0;prev=0;cv.getContext('2d').clearRect(0,0,innerWidth,innerHeight);if(!home||!ambOn||document.hidden)return;if(!pts.length)seed();paint(0);if(!still.matches)raf=requestAnimationFrame(frame)}
+const redraw=()=>ambient(home);
+document.addEventListener('visibilitychange',redraw);still.addEventListener('change',redraw);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',redraw);
+addEventListener('resize',()=>{if(cv.width!=Math.floor(innerWidth*(devicePixelRatio||1)))pts=[];else if(Math.abs(cv.height/(devicePixelRatio||1)-innerHeight)<120)return;else pts=[];redraw()});
+new MutationObserver(redraw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 let course='All',fromHome=false;
 function learn(){head('tL');if(fromHome){sprint=false;fromHome=false}
 const all=Object.values(S.d),tried=all.reduce((n,d)=>n+d[1],0),right=all.reduce((n,d)=>n+d[0],0);
 const card=el('div',undefined,'sheet home'),nums=el('div',undefined,'nums',card);
-[[tried?Math.round(100*right/tried)+'%':'–','overall accuracy'],[tried,'questions tried']].forEach(x=>{const d=el('div',undefined,0,nums);el('b',x[0],0,d);el('small',x[1],0,d)});
+[[tried?Math.round(100*right/tried)+'%':'–','overall accuracy'],[tried,'questions tried'],[S.streak,'current streak']].forEach(x=>{const d=el('div',undefined,0,nums);el('b',x[0],0,d);el('small',x[1],0,d)});
 const acts=el('div',undefined,'row',card),acc=k=>S.d[k][0]/S.d[k][1],weak=[...M.keys()].filter(k=>S.d[k]&&acc(k)<1).sort((a,b)=>acc(a)-acc(b))[0];
 btn('Fix my weakest',()=>{topic=weak;pool=null;sprint=false;practise()},acts).disabled=weak===undefined;
 btn('5-min sprint',()=>{topic=-1;pool=null;sprint=fromHome=true;practise()},acts);
-const pills=el('div',undefined,'row');pills.setAttribute('aria-label','Filter topics by course');
+const am=btn('',()=>{ambOn=!ambOn;try{localStorage.setItem('mlab-ambient',ambOn?'on':'off')}catch(e){}label();ambient(true)},acts),label=()=>{am.textContent='Ambient formulas: '+(ambOn?'on':'off');am.setAttribute('aria-pressed',ambOn)};label();ambient(true);const pills=el('div',undefined,'row');pills.setAttribute('aria-label','Filter topics by course');
 ['All','A','X'].forEach(n=>{const b=btn(n,()=>{course=n;learn()},pills,'chip'+(course==n?' on':''));b.setAttribute('aria-pressed',course==n)});
 const grid=el('div',undefined,'tiles');M.forEach((t,i)=>{if(course!='All'&&!t[1].includes(course))return;
 const d=S.d[i]||[0,0],few=d[1]<5,pc=few?0:Math.round(100*d[0]/d[1]),done=!few&&pc>=80,wrong=d[1]-d[0],b=btn('',()=>lesson(i),grid,'tile');
@@ -227,38 +232,80 @@ el('span',t[0],0,b);el('span',t[1],'pill p'+t[1][0]+(t[1].length>1?'2':''),b);
 el('small',!d[1]?'Not started':few?`${d[1]} of 5 tries to rate`:`${done?'Mastered, ':''}${pc}% of ${d[1]}`,0,b)})}
 function lesson(i){head('tL');const t=M[i],c=el('div',undefined,'sheet');el('h2',t[0],0,c);el('p',PLAIN[i],'plain',c);if(KEY[i])el('p','Notation: '+KEY[i],0,c);const u=el('ul',undefined,0,c);t[2].forEach(x=>el('li',x,0,u));
 el('p','Worked example: '+t[3],'q',c);const steps=el('ol',undefined,'steps',c);let n=0;const b=btn('Show first step',()=>{const li=el('li',undefined,0,steps),st=STEPS[i][n++];el('b',st[0],0,li);el('span','Why: '+st[1],0,li);b.textContent='Show next step';if(n==STEPS[i].length){b.remove();quick.disabled=false;quick.textContent='Quick check'}},c);
-el('p','Why this works: '+LAW[i],0,c);if(VIZ[i]){el('h2','Explore it',0,c);VIZ[i](c)}const more=el('details',undefined,0,c);el('summary','Why it matters, common trap and checking tip',0,more);el('p','Why it matters: '+WHY[i],0,more);el('p','Common trap: '+TRAP[i],0,more);el('p','Check your answer: '+CHECK[i],0,more);
+el('p','Why this works: '+LAW[i],0,c);if(VIZ[i]){const w=el('div',undefined,'split');w.append(c);const v=el('div',undefined,'sheet viz',w);el('h2','Explore it',0,v);VIZ[i](v)}const more=el('details',undefined,0,c);el('summary','Why it matters, common trap and checking tip',0,more);el('p','Why it matters: '+WHY[i],0,more);el('p','Common trap: '+TRAP[i],0,more);el('p','Check your answer: '+CHECK[i],0,more);
 const box=el('div',undefined,0,c),quick=btn('Quick check (show all steps first)',()=>{quick.disabled=true;const q=M[i][5][0][0](),a=String(q[1]);el('p',q[0],'q',box);const w=el('div',undefined,'opts',box);mix([...new Set([a,...q[2].map(String)])]).forEach(o=>{const b=btn(o,()=>{const good=o==a;[...w.children].forEach(x=>{x.disabled=true;if(x.dataset.v==a)x.classList.add('ok')});if(!good)b.classList.add('no');el('p',(good?'Correct. ':'Not quite. ')+q[3],0,box)},w,'opt');b.dataset.v=o})},c);quick.disabled=true;const r=el('div',undefined,'row',c);btn('Practise this topic',()=>{topic=i;practise()},r);btn('All topics',learn,r)}
-function practise(){head('tP');ses={n:0,right:0,len:10,queue:[],missed:[],due:[]};const r=el('div',undefined,'row');const sel=el('select',undefined,0,r);sel.setAttribute('aria-label','Topic');
+function practise(){head('tP');ses={n:0,right:0,len:10,queue:[],missed:[],due:[]};const strip=el('div',undefined,'strip'),r=el('div',undefined,'row',strip);const sel=el('select',undefined,0,r);sel.setAttribute('aria-label','Topic');
 ['Mixed topics',...M.map(t=>t[0])].forEach((n,i)=>{el('option',n,0,sel).value=i-1});sel.value=topic;sel.onchange=()=>{pool=null;topic=+sel.value;practise()};
-const r2=el('div',undefined,'row');['Easy','Medium','Hard'].forEach((n,i)=>btn(n,()=>{level=i;practise()},r2,i==level?'on':''));btn(sprint?'Timer: 5 min sprint':'Timer: off',()=>{sprint=!sprint;practise()},r);btn(typed?'Typing answers':'Multiple choice',()=>{typed=!typed;practise()},r);if(sprint){ses.len=1e9;const end=Date.now()+3e5,t=el('p','Time left 5:00','q'),tick=()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));t.textContent=`Time left ${s/60|0}:${String(s%60).padStart(2,'0')}`;if(!s){$('view').querySelector('.sheet')?.remove();summary()}};timer=setInterval(tick,500)}ask()}
+const r2=el('div',undefined,'seg',strip);['Easy','Medium','Hard'].forEach((n,i)=>btn(n,()=>{level=i;practise()},r2,i==level?'on':''));btn(sprint?'Timer: 5 min sprint':'Timer: off',()=>{sprint=!sprint;practise()},r);btn(typed?'Typing answers':'Multiple choice',()=>{typed=!typed;practise()},r);if(sprint){ses.len=1e9;const end=Date.now()+3e5,t=el('p','Time left 5:00','time',strip),tick=()=>{const s=Math.max(0,Math.ceil((end-Date.now())/1000));t.textContent=`Time left ${s/60|0}:${String(s%60).padStart(2,'0')}`;if(!s){$('view').querySelector('.sheet')?.remove();summary()}};timer=setInterval(tick,500)}ask()}
 function ask(){let i,q,f,lv=level,tries=0;const k=ses.due.findIndex(d=>d.at<=ses.n);
 if(ses.queue.length)[i,lv,q,f]=ses.queue.shift();else{if(k>=0)({i,f,lv}=ses.due.splice(k,1)[0]);else{i=topic<0?(pool?pick(pool):R(0,M.length-1)):topic;f=pick(M[i][5][lv])}
 const old=seen[i]||[];do{if(k<0&&tries)f=pick(M[i][5][lv]);q=f();tries++}while(tries<40&&(new Set([q[1],...q[2]].map(String)).size<4||old.includes(q[0])||(tries<20&&shape(q[0])==prevShape)))}last=q[0];seen[i]=[...(seen[i]||[]),q[0]].slice(-6);prevShape=shape(q[0]);
 const ans=String(q[1]),opts=[...new Set([ans,...q[2].map(String)])];
 for(let k=1;opts.length<4;k++){const v=String(Number(ans)+k);if(v=='NaN')break;if(!opts.includes(v))opts.push(v)}
 mix(opts);
-const c=el('div',undefined,'sheet');el('p',`Question ${ses.n+1}${ses.len<1e9?' of '+ses.len:''}. ${M[i][0]}, ${['easy','medium','hard'][lv]}, ${typed&&!isNaN(val(ans))?'typed':'multiple choice'}`,'small',c);el('span',M[i][1],'pill p'+M[i][1][0]+(M[i][1].length>1?'2':''),c);el('p',q[0],'q',c);
-const type=typed&&!isNaN(val(ans)),box=el('div',undefined,type?'':'opts',c);let bs=[];const hb=btn('Hint',()=>{hb.disabled=true;el('p','Hint: '+HINT[i],0,hb.parentNode)},el('div',undefined,'row',c));hb.id='hint';
+const c=el('div',undefined,'sheet qcard');el('p',`Question ${ses.n+1}${ses.len<1e9?' of '+ses.len:''}. ${M[i][0]}, ${['easy','medium','hard'][lv]}, ${typed&&!isNaN(val(ans))?'typed':'multiple choice'}`,'small',c);el('span',M[i][1],'pill p'+M[i][1][0]+(M[i][1].length>1?'2':''),c);el('p',q[0],'q',c);
+const type=typed&&!isNaN(val(ans)),box=el('div',undefined,type?'dock':'opts',c);let bs=[];const hb=btn('Hint',()=>{hb.disabled=true;el('p','Hint: '+HINT[i],0,hb.parentNode)},el('div',undefined,'row',c));hb.id='hint';
 if(type){const inp=el('input',undefined,0,box);inp.setAttribute('aria-label','Your answer');inp.placeholder='e.g. 7 or 3/4';const go=()=>{if(inp.value.trim()&&!inp.disabled){inp.disabled=true;bs[0].disabled=true;answer(inp.value)}};bs=[btn('Check',go,box)];btn('/',()=>{if(!inp.disabled){inp.value+='/';inp.focus()}},box);inp.onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();go()}};inp.focus()}
 else bs=opts.map(o=>btn(o,()=>answer(o),box,'opt'));
 function answer(o){hb.disabled=true;const good=type?Math.abs(val(o)-val(ans))<(ans.includes('%')?.05:1e-6):o==ans,d=S.d[i]=S.d[i]||[0,0];d[1]++;ses.n++;if(good)ses.right++;else{ses.missed.push([i,lv,q,f]);ses.due.push({at:ses.n+2,i,f,lv})}recent.push(good);if(recent.length>10)recent.shift();if(good){d[0]++;S.streak++;S.best=Math.max(S.best,S.streak)}else S.streak=0;save();
 if(type){const f=el('p',(good?'✓ Correct: ':'✗ The answer is ')+ans,good?'ok':'no',c);if(good)burst(f)}else bs.forEach((b,k)=>{b.disabled=true;if(opts[k]==ans){b.classList.add('ok');b.innerHTML=fmt('✓ '+ans);if(good)burst(b)}else if(opts[k]==o){b.classList.add('no');b.innerHTML=fmt('✗ '+o)}});
 stats();
-const W=q[3].split('|');el('mark',W[0],0,el('p',undefined,0,c));if(W.length>1){const fw=btn('Show full working',()=>{fw.remove();W.slice(1).forEach(x=>el('li',x,0,ol))},el('div',undefined,'row',c)),ol=el('ol',undefined,'steps',c)}const r=el('div',undefined,'row',c);if(!good){el('p','What went wrong?',0,c);const tags=el('div',undefined,'row',c);['Sign','Domain','Rule choice','Arithmetic'].forEach(n=>btn(n,()=>{S.err=S.err||{};S.err[n]=(S.err[n]||0)+1;S.at=S.at||{};S.at[n]=[...new Set([...(S.at[n]||[]),i])];save();tags.textContent='Logged: '+n},tags))}
+const W=q[3].split('|');el('mark',W[0],0,el('p',undefined,0,c));if(W.length>1){const fw=btn('Show full working',()=>{fw.remove();W.slice(1).forEach(x=>el('li',x,0,ol))},el('div',undefined,'row',c)),ol=el('ol',undefined,'steps',c)}const r=el('div',undefined,'row',c);if(!good){el('p','What went wrong?',0,c);const tags=el('div',undefined,'row tags',c);['Sign','Domain','Rule choice','Arithmetic'].forEach(n=>btn(n,()=>{S.err=S.err||{};S.err[n]=(S.err[n]||0)+1;S.at=S.at||{};S.at[n]=[...new Set([...(S.at[n]||[]),i])];save();tags.textContent='Logged: '+n},tags))}
 const next=btn(ses.n<ses.len?'Next question':'See summary',()=>{c.remove();ses.n<ses.len?ask():summary()},r);next.id='next';next.focus();if(!good)btn('Revise this lesson',()=>lesson(i),r)}}
-function summary(){clearInterval(timer);const c=el('div',undefined,'sheet'),miss=ses.missed;el('h2',`You got ${ses.right} of ${ses.len<1e9?ses.len:ses.n}`,0,c);
+function summary(){clearInterval(timer);const c=el('div',undefined,'sheet qcard'),miss=ses.missed;el('h2',`You got ${ses.right} of ${ses.len<1e9?ses.len:ses.n}`,0,c);
 miss.forEach(x=>{el('p',x[2][0],'q',c);el('p','Answer: '+x[2][1]+'. '+x[2][3].replace(/\|/g,' '),0,c)});
 const r=el('div',undefined,'row',c);if(miss.length)btn('Retry those',()=>{ses={n:0,right:0,len:miss.length,queue:miss.slice(),missed:[],due:[]};c.remove();ask()},r);btn('New session',practise,r);btn('Back to Learn',learn,r)}
 function burst(a){const p=a.getBoundingClientRect();for(let k=0;k<18;k++){const e=el('i',undefined,'bit',document.body);e.style.cssText=`left:${p.left+p.width/2}px;top:${p.top}px;background:${['#ffcf1f','#2f55d4','#e5606a'][k%3]};--x:${R(-160,160)}px;--y:${R(-150,60)}px`;setTimeout(()=>e.remove(),900)}}
-function progress(){head('tS');const c=el('div',undefined,'sheet');el('h2','Your progress',0,c);const acc=k=>S.d[k][0]/S.d[k][1],fresh=[...M.keys()].filter(k=>!S.d[k]),weak=[...M.keys()].filter(k=>S.d[k]&&acc(k)<1).sort((a,b)=>acc(a)-acc(b)),row=el('div',undefined,'row',c);
-const go=(label,k)=>{const b=btn(label,()=>{topic=k;practise()},row);b.disabled=k===undefined};go('Try something new',fresh[0]);go('Fix my weakest',weak[0]);M.forEach((t,i)=>{const d=S.d[i]||[0,0];const bar=el('progress',undefined,0,c);bar.max=Math.max(d[1],5);bar.value=d[0];el('p',`${t[0]}: ${d[1]?`${d[0]} of ${d[1]} correct (${Math.round(100*d[0]/d[1])}%)`:'not started'}`,0,c)});
-el('p','Mistake log: '+(Object.entries(S.err||{}).map(([k,v])=>k+' '+v).join(', ')||'nothing yet'),0,c);const area=el('textarea',undefined,0,c);area.rows=3;area.placeholder='Exported progress appears here. Paste it back to import.';area.setAttribute('aria-label','Progress JSON');const io=el('div',undefined,'row',c),msg=el('p','',0,c);
-btn('Export JSON',()=>{area.value=JSON.stringify(S);area.select();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([area.value],{type:'application/json'}));a.download='maths-progress.json';a.click();msg.textContent='Copy the text above, or keep the downloaded file.'},io);
+function progress(){head('tS');const all=Object.values(S.d),tried=all.reduce((n,d)=>n+d[1],0),right=all.reduce((n,d)=>n+d[0],0);
+const k=el('div',undefined,'kpis');[[tried?Math.round(100*right/tried)+'%':'–','accuracy'],[tried,'attempted'],[tried-right,'mistakes'],[S.best,'best streak']].forEach(x=>{const d=el('div',undefined,'sheet',k);el('b',x[0],0,d);el('small',x[1],0,d)});
+const c=el('div',undefined,'sheet');el('h2','Topic mastery',0,c);
+const acc=j=>S.d[j][0]/S.d[j][1],fresh=[...M.keys()].filter(j=>!S.d[j]),weak=[...M.keys()].filter(j=>S.d[j]&&acc(j)<1).sort((a,b)=>acc(a)-acc(b)),row=el('div',undefined,'row',c);
+const go=(label,j)=>{btn(label,()=>{topic=j;pool=null;practise()},row).disabled=j===undefined};go('Try something new',fresh[0]);go('Fix my weakest',weak[0]);
+M.forEach((t,i)=>{const d=S.d[i]||[0,0],r=el('div',undefined,'mrow',c);el('span',t[0],0,r);el('small',d[1]?`${d[0]} of ${d[1]}, ${Math.round(100*acc(i))}%, ${d[1]-d[0]} wrong`:'not started',0,r);const p=el('progress',undefined,0,r);p.max=Math.max(d[1],5);p.value=d[0]});
+const mk=el('div',undefined,'sheet');el('h2','Mistake breakdown',0,mk);const errs=Object.entries(S.err||{}),top=Math.max(1,...errs.map(e=>e[1]));if(!errs.length)el('p','Nothing tagged yet.',0,mk);
+errs.forEach(([n,v])=>{const r=el('div',undefined,'mrow',mk);el('span',n,0,r);el('small',v,0,r);const p=el('progress',undefined,0,r);p.max=top;p.value=v;if(S.at&&S.at[n])btn(`Drill ${n.toLowerCase()} topics`,()=>{pool=S.at[n];topic=-1;practise()},r)});
+const b=el('div',undefined,'sheet');el('h2','Backup and restore',0,b);const area=el('textarea',undefined,0,b);area.rows=3;area.placeholder='Exported progress appears here. Paste it back to import.';area.setAttribute('aria-label','Progress JSON');const io=el('div',undefined,'row',b),msg=el('p','','small',b);
+btn('Export JSON',()=>{area.value=JSON.stringify(S);area.select();const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([area.value],{type:'application/json'}));a.download='maths-progress.json';a.click();msg.textContent='Exported.'},io);
+btn('Copy JSON',async()=>{area.value=JSON.stringify(S);area.select();try{await navigator.clipboard.writeText(area.value);msg.textContent='Copied.'}catch(e){msg.textContent='Select the text above and copy it.'}},io);
 btn('Import JSON',()=>{try{S=clean(JSON.parse(area.value));save();if(S.theme)document.documentElement.dataset.theme=S.theme;recent.length=0;progress()}catch(e){msg.textContent='That is not valid progress data. Nothing was changed.'}},io);
-const file=el('input',undefined,0,c);file.type='file';file.accept='.json';file.setAttribute('aria-label','Load progress file');file.onchange=async()=>{area.value=await file.files[0].text();msg.textContent='File loaded. Press Import JSON.'};
-const drills=el('div',undefined,'row',c);Object.entries(S.at||{}).forEach(([n,t])=>btn(`Drill topics with ${n.toLowerCase()} mistakes`,()=>{pool=t;topic=-1;practise()},drills));let armed=0;const b=btn('Reset progress',()=>{if(!armed++){b.textContent='Press again to reset';b.classList.add('no');return}S={d:{},streak:0,best:0,theme:S.theme};recent.length=0;save();progress()},c)}
-$('tL').onclick=learn;$('tP').onclick=practise;$('tS').onclick=progress;$('tF').onclick=sheet;$('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=S.theme=dark?'light':'dark';save()};
+const file=el('input',undefined,0,b);file.type='file';file.accept='.json';file.setAttribute('aria-label','Load progress file');file.onchange=async()=>{area.value=await file.files[0].text();msg.textContent='File loaded. Press Import JSON.'};
+let armed=0;const rs=btn('Reset progress',()=>{if(!armed++){rs.textContent='Press again to reset';rs.classList.add('no');return}S={v:2,d:{},streak:0,best:0,theme:S.theme};recent.length=0;save();progress()},el('div',undefined,'row',b))}
+const curve=(...f)=>c=>plot(c)(f.map((g,i)=>path(g,i?'goal':'main')).join(''));
+// [group, stem, [[part, marks, solution lines, graph]]]
+const EX=[
+['Functions','f(x) = x² − 6x + 5 for x ≥ 3.',[
+['Complete the square and state the range.',2,'f(x) = (x − 3)² − 4|Range: y ≥ −4'],
+['Find f⁻¹(x) and state its domain.',3,'Swap: x = (y − 3)² − 4|y = 3 + √(x + 4), taking the positive root since y ≥ 3|Domain: x ≥ −4'],
+['Find where y = f(x) meets y = f⁻¹(x).',3,'f is increasing, so they meet on y = x|x² − 7x + 5 = 0|x = (7 ± √29)/2|Only x = (7 + √29)/2 is at least 3, and y equals x']]],
+['Functions','f(x) = x² − 4.',[
+['Sketch y = |f(x)|, showing all intercepts.',2,'Reflect the part below the x-axis upwards|x-intercepts ±2, y-intercept 4',curve(x=>Math.abs(x*x-4))],
+['Sketch y = 1/f(x), showing asymptotes and the turning point.',3,'Asymptotes x = ±2 and y = 0|Local maximum at (0, −1/4)|Positive outside ±2, negative between',curve(x=>Math.abs(x*x-4)<.05?NaN:1/(x*x-4))],
+['Solve |x² − 4| < 3x.',3,'The left side is never negative, so x > 0|−3x < x² − 4 < 3x|Left part gives x > 1. Right part gives x < 4|1 < x < 4']]],
+['Functions','f(x) = (2x + 1)/(x − 1).',[
+['Show that f(x) = 2 + 3/(x − 1).',1,'2x + 1 = 2(x − 1) + 3, then divide by x − 1'],
+['Describe the transformations from y = 1/x and state the asymptotes.',3,'Stretch vertically by 3, shift right 1, shift up 2|Asymptotes x = 1 and y = 2'],
+['Find f⁻¹(x) and state its domain.',3,'x(y − 1) = 2y + 1|y(x − 2) = x + 1|f⁻¹(x) = (x + 1)/(x − 2), x ≠ 2'],
+['Solve f(x) ≥ 5.',3,'2 + 3/(x − 1) ≥ 5, so 1/(x − 1) ≥ 1|The left side must be positive, so x > 1|Then 1 ≥ x − 1|1 < x ≤ 2']]],
+['Trigonometry','Consider sin 2θ/(1 − cos 2θ).',[
+['Prove that it equals cot θ, where defined.',2,'sin 2θ = 2 sin θ cos θ|1 − cos 2θ = 2 sin²θ|Cancel 2 sin θ to leave cos θ/sin θ = cot θ'],
+['Hence find the exact value of cot 15°.',2,'Put θ = 15°: sin 30°/(1 − cos 30°)|This is 1/(2 − √3)|Rationalise: 2 + √3'],
+['Solve sin 2θ/(1 − cos 2θ) = √3 for 0 ≤ θ ≤ 2π.',2,'cot θ = √3, so tan θ = 1/√3|θ = π/6, 7π/6']]],
+['Trigonometry','g(x) = √3 cos x − sin x, for 0 ≤ x ≤ 2π.',[
+['Write g(x) as R cos(x + α), with R > 0 and α acute.',2,'R = √(3 + 1) = 2|cos α = √3/2 and sin α = 1/2, so α = π/6|g(x) = 2 cos(x + π/6)'],
+['Solve g(x) = 1.',3,'cos(x + π/6) = 1/2|x + π/6 = π/3 or 5π/3|x = π/6 or 3π/2'],
+['Sketch y = g(x), labelling the turning points and intercepts.',3,'Minimum (5π/6, −2), maximum (11π/6, 2)|x-intercepts π/3 and 4π/3, y-intercept √3, ending at (2π, √3)',c=>{const X=x=>30+x*43,Y=y=>100-y*36;let d='';for(let j=0;j<=200;j++){const x=j*Math.PI/100;d+=(j?'L':'M')+X(x)+' '+Y(2*Math.cos(x+Math.PI/6))}plot(c)(0);const s=c.lastChild;s.setAttribute('viewBox','0 0 320 200');s.innerHTML=`<path class="ax" d="M30 8V192M30 100H310"/>`+['π/2','π','3π/2','2π'].map((l,j)=>`<text x="${X((j+1)*Math.PI/2)-6}" y="114">${l}</text><path class="ax" d="M${X((j+1)*Math.PI/2)} 97v6"/>`).join('')+[2,-2].map(v=>`<text x="12" y="${Y(v)+4}">${v}</text><path class="t" d="M30 ${Y(v)}H300"/>`).join('')+`<path class="main" d="${d}"/>`}]]],
+['Trigonometry','Triangle ABC has AB = 7, AC = 8 and BC = 13.',[
+['Find angle A.',2,'cos A = (49 + 64 − 169)/112 = −1/2|A = 120°'],
+['Find the exact area.',2,'Area = 1/2 × 7 × 8 × sin 120°|= 14√3'],
+['Find the exact length of the altitude from A to BC.',2,'14√3 = 1/2 × 13 × h|h = 28√3/13']]]];
+function exams(){head('tE');const top=el('p','Work on paper, then open the solution and mark yourself honestly.',0),tot=el('p','','score');S.ex=S.ex||{};
+const max=EX.reduce((n,q)=>n+q[2].reduce((a,p)=>a+p[1],0),0),show=()=>{tot.textContent=`Your marks: ${Object.values(S.ex).reduce((a,b)=>a+b,0)} of ${max}. ${Object.keys(S.ex).length} of ${EX.reduce((n,q)=>n+q[2].length,0)} parts marked`};show();
+EX.forEach((q,i)=>{const c=el('div',undefined,'sheet');el('small',`${q[0]}, question ${i+1}`,0,c);el('p',q[1],'q',c);
+q[2].forEach((p,j)=>{const id=i+'-'+j,box=el('div',undefined,0,c);el('p',`(${'abcd'[j]}) ${p[0]} [${p[1]} ${p[1]>1?'marks':'mark'}]`,0,box);
+const b=btn('Show solution',()=>{b.remove();const u=el('ol',undefined,'steps',box);p[2].split('|').forEach(x=>el('li',x,0,u));if(p[3])p[3](box);
+const sel=el('select',undefined,0,box);sel.setAttribute('aria-label','Marks you earned');el('option','Mark yourself',0,sel).value='';for(let m=0;m<=p[1];m++)el('option',`${m} of ${p[1]}`,0,sel).value=m;sel.value=S.ex[id]??'';
+sel.onchange=()=>{if(sel.value==='')delete S.ex[id];else S.ex[id]=+sel.value;save();show()}},box)})})}
+$('tE').onclick=exams;$('tL').onclick=learn;$('tP').onclick=practise;$('tS').onclick=progress;$('tF').onclick=sheet;$('theme').onclick=()=>{const r=document.documentElement,dark=r.dataset.theme?r.dataset.theme=='dark':matchMedia('(prefers-color-scheme: dark)').matches;r.dataset.theme=S.theme=dark?'light':'dark';save()};
 document.onkeydown=e=>{if(/INPUT|SELECT/.test(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(e.key=='n'||e.key=='N'){const x=$('next');if(x)x.click();return}const b=document.querySelectorAll('.opt')[e.key-1];if(b&&!b.disabled)b.click()};
 learn();
 </script></body></html>
