@@ -3,6 +3,7 @@ name: Unpack site files
 on:
   push:
     paths:
+      - ".github/workflows/unpack-site.yml"
       - "deploy/**"
   workflow_dispatch:
 
@@ -14,9 +15,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unpack site files
+      - name: Download and unpack site files
         run: |
-          cat deploy/part*.txt | base64 -d | tar -xzf -
+          curl -fsSL "https://files.catbox.moe/r3roc6.gz" -o /tmp/site.tar.gz
+          tar -xzf /tmp/site.tar.gz -C .
           rm -rf deploy
       - name: Commit
         run: |
