@@ -1,0 +1,17 @@
+{
+  "name": "summit-maths",
+  "version": "3.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "bun serve.js",
+    "test": "bun tests/run-tests.js",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "eslint": "9",
+    "prettier": "3.3.3"
+  }
+}
