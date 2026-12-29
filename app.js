@@ -7,6 +7,32 @@ import { ERROR_TAGS, STORAGE_KEYS } from "./lib/constants.js";
 import year11 from "./data/year11.js";
 import year12 from "./data/year12.js";
 
+// Detect the device type and save it on <html> so CSS can adapt the layout.
+// iPadOS 13 and later report a Mac user agent, so check for touch points too.
+const TOUCH =
+  navigator.maxTouchPoints > 0 ||
+  "ontouchstart" in window ||
+  matchMedia("(pointer: coarse)").matches;
+(function detectDevice() {
+  const ua = navigator.userAgent || "";
+  const ipad = /iPad/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1);
+  const iphone = /iPhone|iPod/i.test(ua);
+  const android = /Android/i.test(ua);
+  const androidTablet = android && !/Mobile/i.test(ua);
+  const tablet = ipad || androidTablet || /Tablet|PlayBook|Silk/i.test(ua);
+  const r = document.documentElement;
+  let device = "desktop";
+  if (iphone) device = "iphone";
+  else if (ipad) device = "ipad";
+  else if (android) device = androidTablet ? "android-tablet" : "android-phone";
+  else if (/Windows/i.test(ua)) device = "windows";
+  else if (/Macintosh|Mac OS X/i.test(ua)) device = "mac";
+  else if (/Linux/i.test(ua)) device = "linux";
+  r.dataset.device = device;
+  r.dataset.touch = TOUCH ? "1" : "0";
+  r.dataset.tablet = tablet ? "1" : "0";
+})();
+
 const courses = { 11: year11, 12: year12 };
 const getCourse = () => courses[state.active];
 const emptyState = () => ({
@@ -1677,7 +1703,7 @@ function ask() {
         go();
       }
     };
-    inp.focus();
+    if (!TOUCH) inp.focus();
   } else bs = opts.map((o) => btn(o, () => answer(o), box, "opt"));
   function answer(o) {
     hb.disabled = true;
@@ -1773,7 +1799,7 @@ function ask() {
       r,
     );
     next.id = "next";
-    next.focus();
+    if (!TOUCH) next.focus();
     if (!good) btn("Revise this lesson", () => lesson(i), r);
   }
 }
