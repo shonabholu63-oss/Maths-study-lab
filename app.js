@@ -112,7 +112,7 @@ const cleanYear = (o, y) => {
   });
   r.notes = {};
   Object.entries(o.notes || {}).forEach(([k, v]) => {
-    if (typeof v === "string") r.notes[k] = v.slice(0, 4000);
+    if (typeof v === "string") r.notes[k] = v.slice(0, 60000);
   });
   r.miss = [];
   if (Array.isArray(o.miss))
@@ -508,7 +508,12 @@ function head(t) {
     if (i === t) b.setAttribute("aria-current", "page");
     else b.removeAttribute("aria-current");
   });
-  $("view").textContent = "";
+  const viewEl = $("view");
+  viewEl.textContent = "";
+  // Restart the enter animation each time a new view is drawn.
+  viewEl.classList.remove("enter");
+  void viewEl.offsetWidth;
+  viewEl.classList.add("enter");
   stats();
 }
 const cv = document.createElement("canvas");
@@ -641,20 +646,428 @@ const ctx = {
   step: 0,
 };
 const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+// Scratchpad tools. Width is the slider size times the tool multiplier.
+const PAD_TOOLS = {
+  pen: { name: "Pen", alpha: 1, size: 1, cap: "round", erase: false },
+  pencil: { name: "Pencil", alpha: 0.75, size: 0.7, cap: "round", erase: false },
+  marker: { name: "Marker", alpha: 1, size: 1.9, cap: "square", erase: false },
+  highlighter: { name: "Highlighter", alpha: 0.32, size: 3, cap: "butt", erase: false },
+  eraser: { name: "Eraser", alpha: 1, size: 2.2, cap: "round", erase: true },
+};
+const PAD_COLOURS = [
+  "#1f2937",
+  "#1d4ed8",
+  "#dc2626",
+  "#15803d",
+  "#ea580c",
+  "#7c3aed",
+  "#0e7490",
+  "#be185d",
+  "#78350f",
+  "#64748b",
+];
+// Stroke points are stored as whole numbers from 0 to 1000 across each side.
+const PAD_RANGE = 1000;
+const PAD_PREFS_KEY = "session summit-pad";
+const PAD = { tool: "pen", colour: "#1f2937", size: 4 };
+try {
+  const o = JSON.parse(localStorage.getItem(PAD_PREFS_KEY) || "{}");
+  if (PAD_TOOLS[o.tool]) PAD.tool = o.tool;
+  if (/^#[0-9a-f]{6}$/i.test(o.colour || "")) PAD.colour = o.colour;
+  if (Number.isFinite(o.size)) PAD.size = Math.max(1, Math.min(36, o.size));
+} catch {
+  // Keep the default pen settings.
+}
+const savePadPrefs = () => {
+  try {
+    localStorage.setItem(PAD_PREFS_KEY, JSON.stringify(PAD));
+  } catch {
+    // Storage is blocked. The pad still works for this visit.
+  }
+};
+// Palm lock: after the stylus is used, finger and palm touches do nothing for a
+// short time. This stops stray palm marks, page scrolls and text selection.
+const PEN_HOLD = 1200;
+const penIds = new Set();
+let lastPen = 0;
+let penTimer = 0;
+const penLock = () => penIds.size > 0 || Date.now() - lastPen < PEN_HOLD;
+const penLockSync = () => {
+  const on = penLock();
+  document.documentElement.classList.toggle("penmode", on);
+  clearTimeout(penTimer);
+  if (on && !penIds.size) penTimer = setTimeout(penLockSync, PEN_HOLD + 50);
+};
+const penUsed = () => {
+  lastPen = Date.now();
+  penLockSync();
+};
+(() => {
+  document.addEventListener(
+    "pointerdown",
+    (e) => {
+      if (e.pointerType !== "touch" || !penLock()) return;
+      e.preventDefault();
+      e.stopPropagation();
+    },
+    true,
+  );
+  document.addEventListener(
+    "touchstart",
+    (e) => {
+      if (penLock()) e.preventDefault();
+    },
+    { capture: true, passive: false },
+  );
+  document.addEventListener(
+    "gesturestart",
+    (e) => {
+      if (penLock()) e.preventDefault();
+    },
+    { capture: true, passive: false },
+  );
+  ["selectstart", "copy", "cut", "paste", "dragstart", "contextmenu"].forEach((t) =>
+    document.addEventListener(
+      t,
+      (e) => {
+        if (penLock()) e.preventDefault();
+      },
+      true,
+    ),
+  );
+})();
+// A scratchpad note holds either a drawing (JSON text) or old typed notes.
+const padNote = (raw) => {
+  if (typeof raw !== "string" || raw[0] !== "{") return null;
+  try {
+    const o = JSON.parse(raw);
+    if (o && o.v === 1 && Array.isArray(o.strokes)) return o;
+  } catch {
+    // Not a drawing note.
+  }
+  return null;
+};
 function pad(p, k = "practise") {
-  const d = el("details", undefined, 0, p);
+  const d = el("details", undefined, "pad", p);
   el("summary", "Scratchpad", 0, d);
-  const t = el("textarea", undefined, 0, d);
-  t.rows = 5;
-  t.setAttribute("aria-label", "Scratchpad");
-  t.value = (activeYear().notes || {})[k] || "";
-  ctx.padKey = k;
-  t.onfocus = () => (ctx.padKey = k);
-  t.oninput = () => {
-    const was = activeYear().notes;
-    activeYear().notes = Object.assign({}, was, { [k]: t.value });
-    if (!save()) activeYear().notes = was;
+  const ui = el("div", undefined, "padui", d);
+  const top = el("div", undefined, "padrow", ui);
+  const tools = el("div", undefined, "padtools", top);
+  const toolBtns = {};
+  Object.entries(PAD_TOOLS).forEach(([key, t]) => {
+    const b = elText("button", t.name, "padbtn", tools);
+    b.type = "button";
+    b.title = t.name;
+    b.setAttribute("aria-pressed", "false");
+    b.onclick = () => setTool(key);
+    toolBtns[key] = b;
+  });
+  const cols = el("div", undefined, "padtools", top);
+  const swatches = {};
+  PAD_COLOURS.forEach((c) => {
+    const b = el("button", undefined, "padsw", cols);
+    b.type = "button";
+    b.style.setProperty("--c", c);
+    b.setAttribute("aria-label", "Colour " + c);
+    b.onclick = () => setColour(c);
+    swatches[c] = b;
+  });
+  const custom = el("input", undefined, "padcustom", cols);
+  custom.type = "color";
+  custom.setAttribute("aria-label", "Custom colour");
+  custom.oninput = () => setColour(custom.value);
+  const row2 = el("div", undefined, "padrow", ui);
+  const sizeL = elText("label", "Size ", "padsize", row2);
+  const sizeIn = el("input", undefined, 0, sizeL);
+  Object.assign(sizeIn, { type: "range", min: 1, max: 36, step: 1, value: PAD.size });
+  sizeIn.setAttribute("aria-label", "Pen size");
+  sizeIn.oninput = () => {
+    PAD.size = +sizeIn.value;
+    savePadPrefs();
   };
+  const undoB = elText("button", "Undo", "padbtn", row2);
+  undoB.type = "button";
+  undoB.onclick = () => {
+    if (!strokes.length) return;
+    strokes.pop();
+    draw();
+    persist();
+  };
+  const clearB = elText("button", "Clear", "padbtn", row2);
+  clearB.type = "button";
+  let clearArmed = false;
+  clearB.onclick = () => {
+    if (!strokes.length) return;
+    if (!clearArmed) {
+      clearArmed = true;
+      clearB.textContent = "Press again to clear";
+      clearB.classList.add("no");
+      setTimeout(() => {
+        clearArmed = false;
+        clearB.textContent = "Clear";
+        clearB.classList.remove("no");
+      }, 2500);
+      return;
+    }
+    strokes = [];
+    draw();
+    persist();
+    clearArmed = false;
+    clearB.textContent = "Clear";
+    clearB.classList.remove("no");
+  };
+  const stage = el("div", undefined, "padstage", ui);
+  const cv = el("canvas", undefined, "padcanvas", stage);
+  cv.setAttribute("aria-label", "Scratchpad drawing area");
+  const grip = el("div", undefined, "padgrip", stage);
+  grip.setAttribute("aria-hidden", "true");
+  grip.title = "Drag to resize";
+  let strokes = ((padNote((activeYear().notes || {})[k]) || {}).strokes || [])
+    .filter((s) => s && PAD_TOOLS[s.t] && Array.isArray(s.p) && s.p.length >= 2)
+    .map((s) => ({
+      t: s.t,
+      c: /^#[0-9a-f]{6}$/i.test(s.c || "") ? s.c : PAD_COLOURS[0],
+      w: Math.max(1, Math.min(36, +s.w || 4)),
+      p: s.p.filter((v) => Number.isFinite(+v)).map((v) => Math.round(+v)),
+    }))
+    .filter((s) => s.p.length >= 2);
+  const g = cv.getContext("2d");
+  let cw = 0,
+    ch = 0,
+    dpr = 1;
+  const px = (v, n) => (v / PAD_RANGE) * n;
+  const style = (s) => {
+    const t = PAD_TOOLS[s.t];
+    g.lineCap = t.cap;
+    g.lineJoin = "round";
+    g.strokeStyle = s.c;
+    g.fillStyle = s.c;
+    g.globalAlpha = t.alpha;
+    g.globalCompositeOperation = t.erase ? "destination-out" : "source-over";
+    g.lineWidth = Math.max(0.6, s.w * t.size);
+  };
+  const reset = () => {
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = "source-over";
+  };
+  const paintStroke = (s) => {
+    const p = s.p,
+      n = p.length / 2;
+    if (!n) return;
+    style(s);
+    g.beginPath();
+    g.moveTo(px(p[0], cw), px(p[1], ch));
+    if (n === 1) g.lineTo(px(p[0], cw) + 0.01, px(p[1], ch));
+    else {
+      for (let i = 1; i < n - 1; i++) {
+        const mx = (px(p[i * 2], cw) + px(p[i * 2 + 2], cw)) / 2,
+          my = (px(p[i * 2 + 1], ch) + px(p[i * 2 + 3], ch)) / 2;
+        g.quadraticCurveTo(px(p[i * 2], cw), px(p[i * 2 + 1], ch), mx, my);
+      }
+      g.lineTo(px(p[(n - 1) * 2], cw), px(p[(n - 1) * 2 + 1], ch));
+    }
+    g.stroke();
+    if (s.t === "pencil") {
+      // A thin offset pass gives the pencil a rough grain.
+      g.globalAlpha = 0.25;
+      g.lineWidth = Math.max(0.6, s.w * 0.35);
+      g.translate(0.6, 0.4);
+      g.stroke();
+      g.translate(-0.6, -0.4);
+    }
+    reset();
+  };
+  const draw = () => {
+    if (!cw || !ch) return;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.clearRect(0, 0, cw, ch);
+    strokes.forEach(paintStroke);
+  };
+  // Match the canvas pixels to the box size and redraw at the new scale.
+  const fit = () => {
+    const r = stage.getBoundingClientRect();
+    if (r.width < 4 || r.height < 4) return;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cw = r.width;
+    ch = r.height;
+    cv.width = Math.round(cw * dpr);
+    cv.height = Math.round(ch * dpr);
+    draw();
+  };
+  const persist = () => {
+    const pack = () =>
+      JSON.stringify({ v: 1, strokes: strokes.map((s) => ({ t: s.t, c: s.c, w: s.w, p: s.p })) });
+    let text = pack();
+    while (strokes.length > 1 && text.length > 60000) {
+      strokes.shift();
+      text = pack();
+    }
+    const was = activeYear().notes;
+    activeYear().notes = Object.assign({}, was, { [k]: text });
+    if (!save()) {
+      activeYear().notes = was;
+      return;
+    }
+  };
+  const at = (e) => {
+    const r = cv.getBoundingClientRect();
+    return [
+      Math.round(((e.clientX - r.left) / r.width) * PAD_RANGE),
+      Math.round(((e.clientY - r.top) / r.height) * PAD_RANGE),
+    ];
+  };
+  const dot = (s) => {
+    style(s);
+    const x = px(s.p[0], cw),
+      y = px(s.p[1], ch),
+      w = g.lineWidth;
+    if (s.t === "highlighter") g.fillRect(x - w / 2, y - w / 2, w, w);
+    else {
+      g.beginPath();
+      g.arc(x, y, Math.max(0.6, w / 2), 0, 6.2832);
+      g.fill();
+    }
+    reset();
+  };
+  const seg = (s, x0, y0, x1, y1) => {
+    style(s);
+    g.beginPath();
+    g.moveTo(px(x0, cw), px(y0, ch));
+    g.lineTo(px(x1, cw), px(y1, ch));
+    g.stroke();
+    if (s.t === "pencil") {
+      g.globalAlpha = 0.25;
+      g.lineWidth = Math.max(0.6, s.w * 0.35);
+      g.beginPath();
+      g.moveTo(px(x0, cw) + 0.6, px(y0, ch) + 0.4);
+      g.lineTo(px(x1, cw) + 0.6, px(y1, ch) + 0.4);
+      g.stroke();
+    }
+    reset();
+  };
+  const addPt = (s, e) => {
+    const [x, y] = at(e),
+      p = s.p,
+      n = p.length;
+    if (!n) {
+      p.push(x, y);
+      dot(s);
+      return;
+    }
+    const dx = x - p[n - 2],
+      dy = y - p[n - 1];
+    if (dx * dx + dy * dy < 2) return;
+    seg(s, p[n - 2], p[n - 1], x, y);
+    p.push(x, y);
+  };
+  let cur = null,
+    lastTouch = null;
+  // Fingers and palms are ignored while the stylus is down or just used.
+  const palm = (e) => e.pointerType === "touch" && penLock();
+  const dropStroke = () => {
+    strokes = strokes.filter((s) => s !== cur);
+    cur = null;
+    draw();
+  };
+  cv.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    if (e.pointerType === "pen") {
+      penIds.add(e.pointerId);
+      penUsed();
+      // A palm mark made just before the stylus landed is removed.
+      if (cur && cur.pt !== "pen") dropStroke();
+      else if (lastTouch && Date.now() - lastTouch.at < 350 && strokes.includes(lastTouch.s)) {
+        strokes = strokes.filter((s) => s !== lastTouch.s);
+        draw();
+      }
+      lastTouch = null;
+    }
+    if (palm(e)) return;
+    if (!cw || !ch) fit();
+    e.preventDefault();
+    ctx.padKey = k;
+    try {
+      cv.setPointerCapture(e.pointerId);
+    } catch {
+      // The pointer may already be gone. Drawing still works while it moves.
+    }
+    cur = { id: e.pointerId, pt: e.pointerType, t: PAD.tool, c: PAD.colour, w: PAD.size, p: [] };
+    strokes.push(cur);
+    addPt(cur, e);
+  });
+  cv.addEventListener("pointermove", (e) => {
+    if (!cur || e.pointerId !== cur.id) return;
+    if (e.pointerType === "pen") lastPen = Date.now();
+    if (palm(e)) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    (evs.length ? evs : [e]).forEach((ev) => addPt(cur, ev));
+  });
+  const endStroke = (e) => {
+    if (e && e.pointerType === "pen" && penIds.delete(e.pointerId)) penLockSync();
+    if (!cur || (e && e.pointerId !== cur.id)) return;
+    if (cur.pt === "touch") lastTouch = { s: cur, at: Date.now() };
+    cur = null;
+    persist();
+  };
+  cv.addEventListener("pointerup", endStroke);
+  cv.addEventListener("pointercancel", endStroke);
+  cv.addEventListener("pointerleave", endStroke);
+  // Drag the corner grip to resize the box. The page around it does not move.
+  grip.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      grip.setPointerCapture(e.pointerId);
+    } catch {
+      // Pointer capture is optional. The drag still works.
+    }
+    const r = stage.getBoundingClientRect(),
+      sx = e.clientX,
+      sy = e.clientY,
+      maxW = Math.max(160, stage.parentElement ? stage.parentElement.clientWidth : r.width);
+    const move = (ev) => {
+      stage.style.width = Math.max(160, Math.min(maxW, r.width + ev.clientX - sx)) + "px";
+      stage.style.height = Math.max(120, Math.min(900, r.height + ev.clientY - sy)) + "px";
+    };
+    const up = () => {
+      grip.removeEventListener("pointermove", move);
+      grip.removeEventListener("pointerup", up);
+      grip.removeEventListener("pointercancel", up);
+    };
+    grip.addEventListener("pointermove", move);
+    grip.addEventListener("pointerup", up);
+    grip.addEventListener("pointercancel", up);
+  });
+  if (window.ResizeObserver) new ResizeObserver(fit).observe(stage);
+  d.addEventListener("toggle", () => {
+    if (d.open) {
+      ctx.padKey = k;
+      fit();
+    }
+  });
+  const sync = () => {
+    Object.entries(toolBtns).forEach(([key, b]) => {
+      b.classList.toggle("on", key === PAD.tool);
+      b.setAttribute("aria-pressed", key === PAD.tool ? "true" : "false");
+    });
+    Object.entries(swatches).forEach(([c, b]) => b.classList.toggle("on", c === PAD.colour));
+    sizeIn.value = PAD.size;
+    custom.value = PAD.colour;
+  };
+  function setTool(key) {
+    PAD.tool = key;
+    savePadPrefs();
+    sync();
+  }
+  function setColour(c) {
+    PAD.colour = c;
+    if (PAD.tool === "eraser") PAD.tool = "pen";
+    savePadPrefs();
+    sync();
+  }
+  sync();
+  fit();
 }
 let api = { url: "", model: "", key: "" };
 try {
@@ -732,7 +1145,15 @@ let focus = null,
   apiTimer = 0,
   userAbort = false;
 const current = () => focus || (ctx.question ? ctx : null);
-const scratch = () => String((activeYear().notes || {})[ctx.padKey || "practise"] || "");
+const padRaw = () => String((activeYear().notes || {})[ctx.padKey || "practise"] || "");
+const scratch = () => {
+  const v = padRaw();
+  return padNote(v) ? "" : v;
+};
+const padHasDrawing = () => {
+  const n = padNote(padRaw());
+  return !!(n && n.strokes.length);
+};
 const topErr = (i) => {
   const e = activeYear().err || {},
     a = activeYear().at || {};
@@ -791,7 +1212,7 @@ function tutor(kind) {
       e = topErr(i);
     if (!s)
       return sayMd(
-        `Your scratchpad is empty. Write your first line there, then try again. ${e ? `Watch for your usual "${e}" slip. ` : ""}${getCourse().CHECK[i]}`,
+        `${padHasDrawing() ? "I cannot read handwriting yet, but your scratchpad has your working sketch." : "Your scratchpad is empty. Sketch your working there, then try again."} ${e ? `Watch for your usual "${e}" slip. ` : ""}${getCourse().CHECK[i]}`,
       );
     let msg = `You have ${s.split(/\n/).filter((x) => x.trim()).length} line(s) in your scratchpad. ${e ? `Your most tagged error in this topic is "${e}". ` : ""}${getCourse().CHECK[i]}`;
     if (/log/i.test(s) && /log\s*\(?\s*[−-]/.test(s))
@@ -1133,22 +1554,66 @@ dr.onkeydown = (e) => {
 function hub(i) {
   head("tL");
   ctx.topicIndex = i;
-  const L = getCourse().LESSONS[i];
-  activeYear().ls = activeYear().ls || {};
+  const topic = getCourse().M[i],
+    L = getCourse().LESSONS[i],
+    saved = activeYear().ls || (activeYear().ls = {});
   let j = Math.max(
     0,
-    L.findIndex((_, k) => !activeYear().ls[i + "." + k]),
+    L.findIndex((_, k) => !saved[i + "." + k]),
   );
-  const nav = el("div", undefined, "row"),
-    w = el("div", undefined, "split"),
-    c = el("div", undefined, "sheet", w),
-    vizp = el("div", undefined, "sheet viz", w);
+  const wrap = el("div", undefined, "hub"),
+    top = el("section", undefined, "sheet hubhead", wrap),
+    topRow = el("div", undefined, "hubtop", top),
+    titleRow = el("div", undefined, "hubtitle", top),
+    meta = el("small", "", "hubmeta", top),
+    track = el("div", undefined, "hubtrack", top),
+    fill = el("span", "", 0, track),
+    rail = el("div", undefined, "lessonrail", wrap);
+  rail.setAttribute("role", "group");
+  rail.setAttribute("aria-label", "Sub-lessons");
+  btn("← All topics", learn, topRow, "chip hubback");
+  btn(
+    "Practise this topic",
+    () => startPractice({ topic: i, pool: null }),
+    topRow,
+    "primary hubpractice",
+  );
+  el("h2", topic[0], 0, titleRow);
+  el("span", topic[1], "pill p" + topic[1][0] + (topic[1].length > 1 ? "2" : ""), titleRow);
+  const w = el("div", undefined, "split", wrap),
+    c = el("article", undefined, "sheet lessoncard", w),
+    vizp = el("aside", undefined, "sheet viz", w);
   if (getCourse().VIZ[i]) {
     el("h2", "Explore it", 0, vizp);
     getCourse().VIZ[i](vizp);
   }
+  const chips = L.map((x, k) => {
+    const b = btn(
+      "",
+      () => {
+        j = k;
+        draw();
+      },
+      rail,
+      "lessonstep",
+    );
+    b.setAttribute("aria-pressed", k === j);
+    return b;
+  });
+  const sync = () => {
+    const doneN = L.filter((_, k) => saved[i + "." + k]).length;
+    meta.textContent = `${L.length} sub-lessons · ${doneN} of ${L.length} complete`;
+    fill.style.width = `${L.length ? (100 * doneN) / L.length : 0}%`;
+    track.setAttribute("aria-label", `${doneN} of ${L.length} sub-lessons complete`);
+    chips.forEach((b, k) => {
+      const done = !!saved[i + "." + k];
+      b.textContent = `${done ? "✓" : k + 1}  ${L[k][0]}`;
+      b.className = "lessonstep" + (k === j ? " on" : "") + (done ? " done" : "");
+      b.setAttribute("aria-pressed", k === j);
+    });
+  };
   const draw = () => {
-    nav.textContent = c.textContent = "";
+    c.textContent = "";
     if (!getCourse().VIZ[i]) {
       vizp.textContent = "";
       drawComp(vizp, i, j);
@@ -1161,26 +1626,24 @@ function hub(i) {
       }),
     );
     ctx.step = 0;
-    L.forEach((x, k) => {
-      const b = btn(
-        `${activeYear().ls[i + "." + k] ? "✓" : k + 1} ${x[0]}`,
-        () => {
-          j = k;
-          draw();
-        },
-        nav,
-        "chip" + (k === j ? " on" : ""),
-      );
-      b.setAttribute("aria-pressed", k === j);
-    });
-    el("small", `${getCourse().M[i][0]}, lesson ${j + 1} of ${L.length}`, 0, c);
+    const lh = el("div", undefined, "lessonhead", c);
+    el("span", `Sub-lesson ${j + 1} of ${L.length}`, "kicker", lh);
+    if (saved[i + "." + j]) el("span", "Completed ✓", "donechip", lh);
     el("h2", s[0], 0, c);
-    el("p", s[1], 0, c);
-    el("p", s[2], "rule", c);
-    el("p", "Common mistake: " + s[3], "trap", c);
+    el("p", s[1], "idea", c);
+    const rule = el("div", undefined, "callout rulebox", c);
+    el("span", "Rule to remember", "calloutlabel", rule);
+    el("p", s[2], 0, rule);
+    const trap = el("div", undefined, "callout trapbox", c);
+    el("span", "Watch out", "calloutlabel", trap);
+    el("p", s[3], 0, trap);
+    el("h3", "Worked examples", "sechead", c);
+    const exwrap = el("div", undefined, "examples", c);
     s[4].forEach((ex, n) => {
-      el("p", `Example ${n + 1}${n ? " (harder)" : ""}: ${ex[0]}`, "q", c);
-      const ol = el("ol", undefined, "steps", c),
+      const card = el("div", undefined, "excard", exwrap);
+      el("span", `Example ${n + 1}${n ? " · harder" : ""}`, "exlabel", card);
+      el("p", ex[0], "q", card);
+      const ol = el("ol", undefined, "steps", card),
         st = ex[1].split("|");
       let k = 0;
       const b = btn(
@@ -1192,13 +1655,16 @@ function hub(i) {
           el("span", "Why: " + why, 0, li);
           if (k === st.length) b.remove();
         },
-        c,
+        card,
+        "chip steptoggle",
       );
     });
+    const check = el("div", undefined, "checkcard", c);
+    el("span", "Check you got it", "calloutlabel", check);
     const [q, a, wr] = s[5];
-    el("p", "Check you got it: " + q, "q", c);
-    const box = el("div", undefined, "opts", c),
-      out = el("p", "", "small", c);
+    el("p", q, "q", check);
+    const box = el("div", undefined, "opts", check),
+      out = el("p", "", "small", check);
     mix([a, ...wr]).forEach((o) => {
       const b = btn(
         o,
@@ -1207,10 +1673,10 @@ function hub(i) {
             b.classList.add("ok");
             [...box.children].forEach((x) => (x.disabled = true));
             out.textContent = "Correct. Lesson marked complete.";
-            activeYear().ls[i + "." + j] = 1;
+            saved[i + "." + j] = 1;
             save();
-            const chip = nav.children[j];
-            if (chip) chip.textContent = "✓ " + s[0];
+            sync();
+            if (!lh.querySelector(".donechip")) el("span", "Completed ✓", "donechip", lh);
           } else {
             b.classList.add("no");
             b.disabled = true;
@@ -1221,26 +1687,26 @@ function hub(i) {
         "opt",
       );
     });
-    const r = el("div", undefined, "row", c);
+    const r = el("div", undefined, "row lessonnav", c);
     btn(
-      "Previous",
+      "← Previous",
       () => {
-        j--;
+        j = Math.max(0, j - 1);
         draw();
       },
       r,
     ).disabled = !j;
     btn(
-      "Next",
+      "Next →",
       () => {
-        j++;
+        j = Math.min(L.length - 1, j + 1);
         draw();
       },
       r,
     ).disabled = j === L.length - 1;
-    btn("Practise this topic", () => startPractice({ topic: i, pool: null }), r);
-    btn("All topics", learn, r);
+    btn("Practise this topic", () => startPractice({ topic: i, pool: null }), r, "primary");
   };
+  sync();
   draw();
 }
 function drawComp(v, i, j) {
@@ -1248,21 +1714,23 @@ function drawComp(v, i, j) {
   if (!C) return;
   const p = C[j] || C[0];
   el("h2", p[0], 0, v);
+  const art = el("div", undefined, "vizart", v);
   const s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   s.setAttribute("viewBox", "0 0 320 " + (p[5] || 190));
   s.setAttribute("role", "img");
   s.setAttribute("aria-label", p[1]);
   s.innerHTML = p[2];
-  v.append(s);
+  art.append(s);
   if (p[3]) el("p", p[3], "small", v);
-  el("p", "Worked scenario / quick check", "vizh", v);
+  const checks = el("div", undefined, "vizchecks", v);
+  el("p", "Quick check", "vizh", checks);
   (p[4] || []).forEach(([q, a]) => {
-    el("p", q, "q", v);
-    const d = el("details", undefined, 0, v);
+    el("p", q, "q", checks);
+    const d = el("details", undefined, 0, checks);
     el("summary", "Show answer", 0, d);
     el("p", a, 0, d);
   });
-  btn("Try a quick drill", () => startPractice({ topic: i, pool: null, sprint: false }), v);
+  btn("Try a quick drill", () => startPractice({ topic: i, pool: null, sprint: false }), v, "chip");
 }
 ambient(true);
 let courseFilter = "All",
@@ -1322,13 +1790,12 @@ function learn() {
     },
     acts,
   );
-  const now = today(),
-    due = Object.keys(activeYear().t || {})
+  const due = Object.keys(activeYear().t || {})
       .map(Number)
       .filter(
         (j) =>
           activeYear().d[j] &&
-          now - activeYear().t[j] >= (activeYear().d[j][0] / activeYear().d[j][1] < 0.8 ? 2 : 7),
+          today() - activeYear().t[j] >= (activeYear().d[j][0] / activeYear().d[j][1] < 0.8 ? 2 : 7),
       )
       .sort((a, b) => activeYear().t[a] - activeYear().t[b])[0],
     next = due ?? activeYear().last;
@@ -1357,7 +1824,9 @@ function learn() {
       am.setAttribute("aria-pressed", ambOn);
     };
   label();
-  const pills = el("div", undefined, "row");
+  const topicbar = el("div", undefined, "topicbar");
+  el("h3", "Choose a topic", "sechead", topicbar);
+  const pills = el("div", undefined, "row topicpills", topicbar);
   pills.setAttribute("aria-label", "Filter topics by course");
   ["All", "A", "X"].forEach((n) => {
     const b = btn(
@@ -1374,26 +1843,28 @@ function learn() {
   const grid = el("div", undefined, "tiles");
   getCourse().M.forEach((t, i) => {
     if (courseFilter !== "All" && !t[1].includes(courseFilter)) return;
-    const d = activeYear().d[i] || [0, 0],
+    const L = getCourse().LESSONS[i] || [],
+      d = activeYear().d[i] || [0, 0],
       few = d[1] < 5,
       pc = few ? 0 : Math.round((100 * d[0]) / d[1]),
       done = !few && pc >= 80,
       wrong = d[1] - d[0],
-      b = btn("", () => lesson(i), grid, "tile k" + state.active + "_" + i);
-    if (wrong) el("span", wrong + (wrong === 1 ? " mistake" : " mistakes"), "miss", b);
-    const ring = el("span", "", "ring" + (few ? " few" : done ? " done" : ""), b);
+      b = btn("", () => lesson(i), grid, "tile k" + state.active + "_" + i),
+      tiletop = el("span", undefined, "tiletop", b);
+    const ring = el("span", "", "ring" + (few ? " few" : done ? " done" : ""), tiletop);
     ring.style.setProperty("--p", pc);
     el("span", done ? "✓" : getCourse().ICON[i], "rsym", ring);
-    el("span", t[0], 0, b);
-    el("span", t[1], "pill p" + t[1][0] + (t[1].length > 1 ? "2" : ""), b);
+    el("span", t[1], "pill p" + t[1][0] + (t[1].length > 1 ? "2" : ""), tiletop);
+    el("span", t[0], "tiletitle", b);
+    if (wrong) el("span", wrong + (wrong === 1 ? " mistake" : " mistakes"), "miss", b);
     el(
       "small",
       !d[1]
-        ? "Not started"
+        ? `${L.length} sub-lessons`
         : few
           ? `${d[1]} of 5 tries to rate`
-          : `${done ? "Mastered, " : ""}${pc}% of ${d[1]}`,
-      0,
+          : `${done ? "Mastered · " : ""}${pc}% of ${d[1]} tries`,
+      "tilemeta",
       b,
     );
   });

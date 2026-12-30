@@ -3,6 +3,7 @@ import { R, pick, s, m, mix, fr, pf, C, T, wrongsFrom } from "../lib/shared.js";
 import { fmt } from "../lib/format.js";
 import { X, Y, path, dot, plot, graph, AX } from "../lib/graph.js";
 import { el, btn, sl } from "../lib/ui.js";
+import { addYear11Extras } from "./year11-topics.js";
 
 // [name, course, ideas, worked question, worked steps, [easy, medium, hard]]
 // each generator returns [question, answer, [wrong answers], working]
@@ -813,7 +814,7 @@ const VIZ = {
         y0 = fn(v)(0),
         lab = (x, y, t) =>
           Math.abs(x) <= 7 && Math.abs(y) <= 5.5
-            ? dot(x, y) + `<text x="${X(x) + 5}" y="${Y(y) - 6}">${t}</text>`
+            ? dot(x, y) + `<text x="${X(x) + 5}" y="${Y(y) - 6}">${fmt(t)}</text>`
             : "";
       const marks =
         xs.map((x) => lab(x, 0, x)).join("") +
@@ -2718,6 +2719,42 @@ EX.push(
       ["Two parts are chosen independently. Find P(at least one faulty).", 2, "1 − 0.968²|≈ 0.063"],
     ],
   ],
+  [
+    "Numbers and surds",
+    "Write the following in simplest surd form: √72 + 2/√3, and rationalise 1/(√5 − 2).",
+    [
+      ["Simplify √72.", 2, "72 = 36 × 2|√72 = 6√2"],
+      ["Simplify 2/√3.", 2, "Multiply top and bottom by √3|2√3/3"],
+      ["Write √72 + 2/√3 in simplest form.", 2, "6√2 + 2√3/3"],
+      ["Rationalise 1/(√5 − 2).", 2, "Multiply by (√5 + 2)/(√5 + 2)|(√5 + 2)/(5 − 4) = √5 + 2"]
+    ],
+  ],
+  [
+    "The coordinate plane",
+    "A line passes through points A(−1, 5) and B(3, −3).",
+    [
+      ["Find the gradient of AB.", 2, "m = (−3 − 5)/(3 − (−1))|−8/4 = −2"],
+      ["Find the midpoint of AB.", 2, "((−1+3)/2, (5+(−3))/2)|(1, 1)"],
+      ["Find the equation of the line through A and B.", 3, "y − 5 = −2(x + 1)|y = −2x + 3"]
+    ],
+  ],
+  [
+    "Further rates",
+    "A spherical balloon is inflated so that its radius increases at 2 cm/s.",
+    [
+      ["Find dV/dr for a sphere of radius r.", 2, "V = 4/3 πr³|dV/dr = 4πr²"],
+      ["Find dV/dt when r = 3 cm.", 3, "dV/dt = dV/dr × dr/dt = 4π(3)² × 2 = 72π cm³/s"]
+    ],
+  ],
+  [
+    "Discrete probability distributions",
+    "A random variable X takes values 0, 1, 2 with P(X = 0) = 0.2, P(X = 1) = 0.5 and P(X = 2) = 0.3.",
+    [
+      ["Find P(X ≥ 1).", 2, "P(X = 1) + P(X = 2)|0.5 + 0.3 = 0.8"],
+      ["Find E(X).", 3, "0(0.2) + 1(0.5) + 2(0.3)|0 + 0.5 + 0.6 = 1.1"],
+      ["Find Var(X).", 3, "E(X²) = 0²(0.2) + 1²(0.5) + 2²(0.3) = 1.7|Var(X) = 1.7 − 1.1² = 0.49"]
+    ],
+  ],
 );
 const EXT = {
   Algebra: 0,
@@ -2730,6 +2767,10 @@ const EXT = {
   Differentiation: 7,
   Counting: 8,
   Probability: 9,
+  "Numbers and surds": 10,
+  "The coordinate plane": 11,
+  "Further rates": 12,
+  "Discrete probability distributions": 13,
 };
 const SYM = [
   "dy/dx",
@@ -2753,6 +2794,7 @@ const CURVES = [
   (x) => Math.sin(x * Math.PI * 2),
   (x) => (Math.abs(x) < 0.16 ? NaN : 0.16 / x),
 ];
+addYear11Extras({ M, LESSONS, TRAP, WHY, CHECK, PLAIN, KEY, STEPS, HINT, ICON, LAW, COMPANION });
 export default {
   M,
   TRAP,

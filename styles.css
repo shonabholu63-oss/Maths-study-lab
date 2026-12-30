@@ -73,6 +73,9 @@ body {
   background-size: 24px 24px;
   min-height: 100vh;
   font-variant-numeric: tabular-nums;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
 }
 h1,
 h2,
@@ -167,6 +170,9 @@ select {
   min-height: 40px;
   transition:
     border-color 0.15s,
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.15s ease,
     transform 0.15s;
 }
 button:hover:not(:disabled) {
@@ -605,6 +611,160 @@ i.bit {
     opacity: 0;
   }
 }
+/* Each new view fades up into place. */
+#view.enter {
+  animation: turn 0.3s ease both;
+}
+.tiles .tile {
+  animation: turn 0.32s ease both;
+}
+.tiles .tile:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.tiles .tile:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.tiles .tile:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.tiles .tile:nth-child(5) {
+  animation-delay: 0.16s;
+}
+.tiles .tile:nth-child(6) {
+  animation-delay: 0.2s;
+}
+.tiles .tile:nth-child(n + 7) {
+  animation-delay: 0.24s;
+}
+#tutor {
+  animation: turn 0.22s ease both;
+}
+/* Scratchpad drawing pad */
+.pad {
+  margin: 10px 0;
+}
+.pad summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.padui {
+  margin-top: 8px;
+}
+.padrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.padtools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.padbtn {
+  min-height: 34px;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+.padbtn.on {
+  background: var(--line);
+  color: var(--on);
+  border-color: var(--line);
+}
+.padsw {
+  width: 26px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--c);
+  border: 2px solid var(--hair);
+}
+.padsw.on {
+  border-color: var(--card);
+  box-shadow:
+    0 0 0 2px var(--card),
+    0 0 0 4px var(--line);
+}
+.padcustom {
+  width: 36px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border-radius: 6px;
+}
+.padsize {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.padsize input {
+  width: 90px;
+  padding: 0;
+  border: 0;
+  accent-color: var(--line);
+}
+.padstage {
+  position: relative;
+  width: 100%;
+  height: 280px;
+  min-width: 160px;
+  min-height: 120px;
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--hair);
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: inset 0 1px 4px #16213f14;
+}
+/* While the stylus is in use, no text can be selected or copied on the page. */
+html.penmode,
+html.penmode * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+  -webkit-touch-callout: none !important;
+}
+.padstage,
+.padcanvas {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.padcanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  background:
+    linear-gradient(90deg, #f3c6c6 1px, transparent 1px) 32px 0 / 1px 100% no-repeat,
+    linear-gradient(#e8eefc 1px, transparent 1px) 0 0 / 100% 28px,
+    #fff;
+}
+.padgrip {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 26px;
+  height: 26px;
+  cursor: nwse-resize;
+  touch-action: none;
+  opacity: 0.6;
+  background: linear-gradient(135deg, transparent 58%, var(--line) 58%);
+  border-radius: 0 0 10px 0;
+}
+html[data-touch="1"] .padsw,
+html[data-touch="1"] .padcustom {
+  min-height: 30px;
+}
+html[data-touch="1"] .padsw {
+  width: 30px;
+  height: 30px;
+}
 /* Touch devices: no hover lift, no keyboard hints, no shortcuts button. */
 html[data-touch="1"] #keys,
 html[data-touch="1"] .strip .row small {
@@ -778,6 +938,389 @@ html[data-tablet="1"] .split {
     padding: 10px;
   }
 }
+/* Learn section redesign: topic cards, topic hub and sub-lesson view. */
+.sechead {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-size: 1.05rem;
+  margin: 18px 0 8px;
+  letter-spacing: -0.01em;
+}
+.topicbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 8px 0 12px;
+}
+.topicbar .sechead {
+  margin: 0;
+}
+.topicpills {
+  margin: 0;
+}
+.tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(235px, 100%), 1fr));
+  gap: 12px;
+}
+.tile {
+  align-items: stretch;
+  text-align: left;
+  gap: 7px;
+  padding: 16px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.tiletop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.tile .ring {
+  width: 46px;
+  height: 46px;
+  font-size: 0.85rem;
+  flex: 0 0 auto;
+}
+.tiletitle {
+  font-family: "Bricolage Grotesque", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.04rem;
+  line-height: 1.28;
+  color: var(--ink);
+}
+.tilemeta {
+  margin-top: auto;
+  padding-top: 2px;
+}
+.tile .miss {
+  position: static;
+  align-self: flex-start;
+  margin: 0;
+}
+.hub {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hub .split {
+  margin: 0;
+}
+.hubhead {
+  margin: 0;
+  padding: 20px 22px;
+  border-top: 4px solid var(--line);
+}
+.hubtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.hubback {
+  border-radius: 99px;
+  padding: 7px 13px;
+  font-size: 0.9rem;
+}
+.hubpractice {
+  padding: 8px 14px;
+  font-size: 0.9rem;
+}
+.hubtitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+.hubtitle h2 {
+  margin: 0;
+  font-size: 1.55rem;
+}
+.hubmeta {
+  display: block;
+  margin-bottom: 10px;
+}
+.hubtrack {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--hair);
+  overflow: hidden;
+}
+.hubtrack span {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 99px;
+  background: linear-gradient(90deg, var(--line), var(--x));
+  transition: width 0.35s ease;
+}
+.lessonrail {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 2px 2px 8px;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+}
+.lessonrail::-webkit-scrollbar {
+  height: 6px;
+}
+.lessonrail::-webkit-scrollbar-thumb {
+  background: var(--hair);
+  border-radius: 99px;
+}
+.lessonstep {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  border-radius: 99px;
+  padding: 7px 13px;
+  font-size: 0.88rem;
+  color: var(--muted);
+  background: var(--card);
+  border: 1px solid var(--hair);
+  scroll-snap-align: start;
+}
+.lessonstep.on {
+  background: var(--line);
+  color: var(--on);
+  border-color: var(--line);
+  font-weight: 700;
+}
+.lessonstep.done:not(.on) {
+  border-color: var(--okl);
+  color: var(--okl);
+}
+.lessoncard,
+.viz {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.lessonhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.kicker {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+.donechip {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--okl);
+  background: var(--ok);
+  border-radius: 99px;
+  padding: 2px 9px;
+}
+.lessoncard > h2 {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+.idea {
+  font-size: 1.05rem;
+  margin: 0 0 14px;
+}
+.callout {
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 10px 0;
+  border: 1px solid var(--hair);
+}
+.callout p {
+  margin: 4px 0 0;
+}
+.calloutlabel {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--muted);
+}
+.rulebox {
+  background: var(--bg);
+  border-left: 4px solid var(--line);
+}
+.trapbox {
+  background: var(--no);
+  border-color: transparent;
+}
+.trapbox .calloutlabel {
+  color: var(--nol);
+}
+.examples {
+  display: grid;
+  gap: 12px;
+}
+.excard {
+  background: var(--bg);
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  padding: 14px;
+}
+.exlabel {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--line);
+  margin-bottom: 4px;
+}
+.excard .q {
+  font-size: 1.05rem;
+  margin: 2px 0 6px;
+}
+.steptoggle {
+  margin-top: 4px;
+  font-size: 0.86rem;
+  border-radius: 99px;
+  padding: 6px 12px;
+}
+.checkcard {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background: var(--bg);
+}
+.checkcard .q {
+  font-size: 1.05rem;
+  margin: 4px 0 10px;
+}
+.checkcard .opts {
+  gap: 8px;
+}
+.checkcard .opt {
+  padding: 10px 12px;
+  border-radius: 10px;
+}
+.lessonnav {
+  margin: 18px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--hair);
+  align-items: center;
+}
+.lessonnav button {
+  flex: 1 1 auto;
+}
+.vizart {
+  background: var(--bg);
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  padding: 8px;
+  margin: 0 0 10px;
+}
+.vizart svg {
+  margin: 0 auto;
+}
+.viz .q {
+  margin: 8px 0 2px;
+}
+.vizchecks {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.viz details p {
+  margin: 0 0 8px;
+}
+
+/* Tablet layout for the Learn screens. */
+html[data-tablet="1"] .tiles {
+  grid-template-columns: repeat(auto-fill, minmax(min(215px, 100%), 1fr));
+  gap: 10px;
+}
+html[data-tablet="1"] .tile {
+  padding: 14px;
+}
+html[data-tablet="1"] .hubhead {
+  padding: 16px 18px;
+}
+html[data-tablet="1"] .lessonrail {
+  padding-bottom: 6px;
+}
+
+/* Phone layout for the Learn screens: one clean column, no crowding. */
+@media (max-width: 640px) {
+  .topicbar {
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .tiles {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .tile {
+    padding: 14px;
+    gap: 5px;
+  }
+  .tile .ring {
+    width: 40px;
+    height: 40px;
+  }
+  .tiletitle {
+    font-size: 1rem;
+  }
+  .hub {
+    gap: 10px;
+  }
+  .hubhead {
+    padding: 14px;
+    border-radius: 12px;
+  }
+  .hubtop {
+    margin-bottom: 10px;
+  }
+  .hubback,
+  .hubpractice {
+    min-height: 38px;
+    padding: 6px 11px;
+    font-size: 0.85rem;
+  }
+  .hubtitle h2 {
+    font-size: 1.25rem;
+  }
+  .lessonrail {
+    gap: 6px;
+    margin: 0 -2px;
+    padding-bottom: 8px;
+  }
+  .lessonstep {
+    padding: 7px 11px;
+    font-size: 0.82rem;
+  }
+  .lessoncard > h2 {
+    font-size: 1.25rem;
+  }
+  .idea {
+    font-size: 1rem;
+  }
+  .excard,
+  .checkcard,
+  .callout {
+    padding: 12px;
+  }
+  .lessonnav {
+    gap: 6px;
+  }
+  .lessonnav button {
+    flex: 1 1 40%;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation: none !important;
@@ -804,7 +1347,7 @@ i.bit {
 }
 #fab {
   position: fixed;
-  right: 16px;
+  left: 16px;
   bottom: calc(16px + env(safe-area-inset-bottom, 0px));
   z-index: 20;
   box-shadow: var(--shadow);
